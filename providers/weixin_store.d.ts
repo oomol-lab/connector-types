@@ -82,6 +82,11 @@ declare module "@oomol-lab/connector" {
          * @minLength 1
          */
         aftersaleDesc?: string;
+        /** The product's return-address binding in WeChat snake_case. */
+        afterSaleInfo?: {
+          /** An existing address_id from list_addresses, from 1 through 9007199254740991. Sent as a JSON number. */
+          after_sale_address_id?: number | string;
+        };
         /** The purchase-limit settings in WeChat snake_case, passed through unchanged. */
         limitedInfo?: Record<string, unknown>;
         /** The size chart in WeChat snake_case, passed through unchanged. */
@@ -1744,6 +1749,11 @@ declare module "@oomol-lab/connector" {
          * @minLength 1
          */
         aftersaleDesc?: string;
+        /** The product's return-address binding in WeChat snake_case. */
+        afterSaleInfo?: {
+          /** An existing address_id from list_addresses, from 1 through 9007199254740991. Sent as a JSON number. */
+          after_sale_address_id?: number | string;
+        };
         /** The purchase-limit settings in WeChat snake_case, passed through unchanged. */
         limitedInfo?: Record<string, unknown>;
         /** The size chart in WeChat snake_case, passed through unchanged. */

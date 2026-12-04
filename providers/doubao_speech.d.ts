@@ -55,6 +55,21 @@ declare module "@oomol-lab/connector" {
          * @minimum 0
          */
         duration?: number;
+      } | {
+        /**
+         * The opaque Doubao Speech task identifier returned by the selected connection.
+         * @minLength 1
+         */
+        taskId: string;
+        /** The task failed. */
+        state: "failed";
+        /** The terminal speech recognition error. */
+        error: {
+          /** The upstream speech recognition status code. */
+          code: number;
+          /** The upstream error message. */
+          message: string;
+        };
       };
     };
     /** Retrieve a Doubao Speech 2.0 text-to-speech task state and output. */
