@@ -48,6 +48,44 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
+    /** Publish a single-image LinkedIn post for the authenticated member using an uploaded image URN. The image must have finished processing. This action does not upload or poll image status. */
+    "linkedin.create_image_post": {
+      input: {
+        /**
+         * The authenticated member URN, such as urn:li:person:{personId}.
+         * @minLength 1
+         * @pattern ^urn:li:person:.+
+         */
+        authorUrn: string;
+        /**
+         * The uploaded LinkedIn image URN owned by this member.
+         * @minLength 1
+         * @pattern ^urn:li:image:.+
+         */
+        imageUrn: string;
+        /**
+         * The plain text commentary for the post.
+         * @minLength 1
+         * @maxLength 3000
+         */
+        commentary: string;
+        /**
+         * An optional title for the image.
+         * @minLength 1
+         */
+        title?: string;
+        /** Who can see the member image post. */
+        visibility?: "PUBLIC" | "CONNECTIONS";
+        /** Whether resharing should be disabled for the post. */
+        disableReshare?: boolean;
+      };
+      output: {
+        /** The URN of the created LinkedIn post. */
+        postUrn: string;
+        /** The raw object returned by the LinkedIn API. */
+        raw: Record<string, unknown>;
+      };
+    };
     /** Create a LinkedIn reshare of an existing post using the Posts API. */
     "linkedin.create_reshare": {
       input: {
@@ -154,6 +192,28 @@ declare module "@oomol-lab/connector" {
           /** The raw object returned by the LinkedIn API. */
           raw: Record<string, unknown>;
         };
+      };
+    };
+    /** Upload a JPG, PNG, or GIF from a public URL for the authenticated member (20 MiB connector limit). Returns an image URN without publishing. Upload completion does not confirm processing readiness; w_member_social cannot read image status. */
+    "linkedin.upload_image": {
+      input: {
+        /**
+         * The authenticated member URN, such as urn:li:person:{personId}.
+         * @minLength 1
+         * @pattern ^urn:li:person:.+
+         */
+        authorUrn: string;
+        /**
+         * Public JPG, PNG, or GIF download URL, up to 20 MiB. LinkedIn supports fewer than 36,152,320 pixels and at most 250 GIF frames.
+         * @format uri
+         */
+        imageUrl: string;
+      };
+      output: {
+        /** The image URN for create_image_post or an article thumbnail. */
+        imageUrn: string;
+        /** Whether the binary upload succeeded; this does not indicate processing readiness. */
+        uploaded: boolean;
       };
     };
   }

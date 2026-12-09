@@ -18,6 +18,11 @@ declare module "@oomol-lab/connector" {
         result: unknown;
       };
     };
+    /** Clear cell contents, formatting, or comments in an A1 range of a WPS spreadsheet. */
+    "wps_mcp.clear_range": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
     /** Create a WPS document, PDF, spreadsheet, or smart sheet and populate it with JSON-friendly content. */
     "wps_mcp.create_file_with_content": {
       input: {
@@ -81,6 +86,11 @@ declare module "@oomol-lab/connector" {
       input: Record<string, unknown>;
       output: unknown;
     };
+    /** Find and filter matching rows or cells inside a WPS spreadsheet range. */
+    "wps_mcp.find_range_data": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
     /** Get metadata, drive details, extended attributes, or permissions for a WPS file. */
     "wps_mcp.get_file_info": {
       input: Record<string, unknown>;
@@ -88,6 +98,26 @@ declare module "@oomol-lab/connector" {
     };
     /** Get the online access link for a WPS cloud document. */
     "wps_mcp.get_file_link": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
+    /** Read cell values in a zero-based rectangular range from a WPS spreadsheet worksheet. */
+    "wps_mcp.get_range_data": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
+    /** Get worksheet names, IDs, and metadata for a WPS spreadsheet file. */
+    "wps_mcp.get_sheets_info": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
+    /** Read typed cell values (double, date, string, or empty) from an A1 range in a WPS spreadsheet. */
+    "wps_mcp.get_typed_value": {
+      input: Record<string, unknown>;
+      output: unknown;
+    };
+    /** Insert rows or columns in a WPS spreadsheet worksheet. */
+    "wps_mcp.insert_rows_cols": {
       input: Record<string, unknown>;
       output: unknown;
     };
@@ -187,7 +217,25 @@ declare module "@oomol-lab/connector" {
     };
     /** Discover the current WPS document, spreadsheet, presentation, PDF, and workspace MCP tools with their live input schemas. */
     "wps_mcp.list_tools": {
-      input: Record<string, never>;
+      input: {
+        /**
+         * Optional case-insensitive tool name prefix filter, such as sheet. or dbsheet..
+         * @minLength 1
+         */
+        prefix?: string;
+        /**
+         * Optional case-insensitive substring filter matched against tool names and descriptions.
+         * @minLength 1
+         */
+        query?: string;
+        /** Whether to include each tool's inputSchema. Defaults to true; set false for compact discovery. */
+        include_schemas?: boolean;
+        /**
+         * Optional maximum number of matching tools to return.
+         * @exclusiveMinimum 0
+         */
+        limit?: number;
+      };
       output: {
         /** Tools currently exposed to the connected WPS MCP account. */
         tools: Array<{
@@ -213,9 +261,19 @@ declare module "@oomol-lab/connector" {
             [key: string]: unknown;
           };
           /** The current JSON Schema for the tool arguments, supplied by WPS MCP. */
-          inputSchema: Record<string, unknown>;
+          inputSchema?: Record<string, unknown>;
         }>;
+        /**
+         * Total number of matching tools before limit is applied (returned when limit is set).
+         * @minimum 0
+         */
+        total?: number;
       };
+    };
+    /** Batch-update spreadsheet cell ranges using snake_case cell_operation_type_* operations. */
+    "wps_mcp.range_data_batch_update": {
+      input: Record<string, unknown>;
+      output: unknown;
     };
     /** Read a WPS cloud document as Markdown, plain text, structured KDC data, or spreadsheet cells according to its format. */
     "wps_mcp.read_file": {
@@ -288,6 +346,11 @@ declare module "@oomol-lab/connector" {
         /** Whether the response should include the total result count. */
         with_total?: boolean;
       };
+      output: unknown;
+    };
+    /** Update spreadsheet cell values, formulas, formatting, merges, or cell pictures in a WPS worksheet. */
+    "wps_mcp.update_range_data": {
+      input: Record<string, unknown>;
       output: unknown;
     };
   }

@@ -470,7 +470,7 @@ declare module "@oomol-lab/connector" {
         affectedMemberIds: Array<string>;
       };
     };
-    /** Return every available balance lot owned by the current OOMOL team creator. This account balance may be shared by multiple teams. */
+    /** Return every available balance lot owned by the current OOMOL team creator. User-facing amounts are in *Points fields (1 raw internal credit = 200 points); present *Points directly to users without multiplying again. *Credit and deficit fields are raw internal settlement credits. This account balance may be shared by multiple teams. */
     "oomol_console.get_balance": {
       input: Record<string, never>;
       output: {
@@ -488,6 +488,8 @@ declare module "@oomol-lab/connector" {
          * @pattern \S
          */
         balanceOwnerUserId: string;
+        /** The fixed conversion factor from raw internal credits to user-facing display points (200 points per credit). */
+        displayPointsPerCredit: 200;
         /** All available balance lots across every upstream page. */
         items: Array<{
           /**
@@ -504,10 +506,14 @@ declare module "@oomol-lab/connector" {
           paymentAmount: number | null;
           /** The payment currency associated with the lot. */
           currency: string | null;
-          /** The remaining credit represented as an exact decimal string. */
+          /** The remaining raw internal settlement credit as an exact decimal string (1 credit = 200 user-facing points; use currentPoints for user-facing display). */
           currentCredit: string;
-          /** The original credit represented as an exact decimal string. */
+          /** The remaining user-facing balance in display points as an exact decimal string (currentCredit * 200). Present this value directly to users without multiplying again. */
+          currentPoints: string;
+          /** The original raw internal settlement credit as an exact decimal string (1 credit = 200 user-facing points; use originalPoints for user-facing display). */
           originalCredit: string;
+          /** The original user-facing balance in display points as an exact decimal string (originalCredit * 200). Present this value directly to users without multiplying again. */
+          originalPoints: string;
           /** Whether the balance lot is currently available. */
           available: boolean;
           /** The billing order number associated with the lot. */
@@ -523,16 +529,22 @@ declare module "@oomol-lab/connector" {
         nextToken: string | null;
         /** The aggregate credit totals returned by OOMOL Insight. */
         total: {
-          /** The original aggregate credit as an exact decimal string. */
+          /** The original aggregate raw internal credit as an exact decimal string (1 credit = 200 user-facing points; use originalPoints for display). */
           originalCredit: string;
-          /** The remaining aggregate credit as an exact decimal string. */
+          /** The original aggregate user-facing balance in display points as an exact decimal string (originalCredit * 200). */
+          originalPoints: string;
+          /** The remaining aggregate raw internal credit as an exact decimal string (1 credit = 200 user-facing points; use currentPoints for display). */
           currentCredit: string;
+          /** The remaining aggregate user-facing balance in display points as an exact decimal string (currentCredit * 200). */
+          currentPoints: string;
         } | null;
-        /** The account deficit as an exact decimal string. */
+        /** The account deficit in raw internal credits as an exact decimal string (1 credit = 200 user-facing points; use deficitPoints for display). */
         deficit: string | null;
+        /** The account deficit in user-facing display points as an exact decimal string (deficit * 200). */
+        deficitPoints: string | null;
       };
     };
-    /** Return current-team billing and usage metrics together with the team creator account balance. */
+    /** Return current-team billing and usage metrics together with the team creator account balance. User-facing amounts are in *Points fields (1 raw internal credit = 200 points); present *Points directly to users without multiplying again. *Credit and deficit fields are raw internal settlement credits. */
     "oomol_console.get_billing_summary": {
       input: {
         /**
@@ -565,6 +577,8 @@ declare module "@oomol-lab/connector" {
          * @pattern \S
          */
         balanceOwnerUserId: string;
+        /** The fixed conversion factor from raw internal credits to user-facing display points (200 points per credit). */
+        displayPointsPerCredit: 200;
         /** The requested billing summary period. */
         period: {
           /** The number of trailing days included in the summary. */
@@ -576,14 +590,22 @@ declare module "@oomol-lab/connector" {
           /** The UTC offset used for daily boundaries. */
           utcOffset: number;
         };
-        /** The remaining GENERAL credit as an exact decimal string. */
+        /** The remaining GENERAL raw internal credit as an exact decimal string (1 credit = 200 user-facing points; use generalBalancePoints for display). */
         generalBalanceCredit: string;
-        /** The remaining non-general visible allowance as an exact decimal string. */
+        /** The remaining GENERAL user-facing balance in display points as an exact decimal string (generalBalanceCredit * 200). */
+        generalBalancePoints: string;
+        /** The remaining non-general visible allowance in raw internal credits as an exact decimal string (1 credit = 200 user-facing points; use scopedAllowancePoints for display). */
         scopedAllowanceCredit: string;
-        /** The account deficit as an exact decimal string. */
+        /** The remaining non-general visible allowance in user-facing display points as an exact decimal string (scopedAllowanceCredit * 200). */
+        scopedAllowancePoints: string;
+        /** The account deficit in raw internal credits as an exact decimal string (1 credit = 200 user-facing points; use deficitPoints for display). */
         deficit: string | null;
-        /** The credit spent during the period as an exact decimal string. */
+        /** The account deficit in user-facing display points as an exact decimal string (deficit * 200). */
+        deficitPoints: string | null;
+        /** The raw internal credit spent during the period as an exact decimal string (1 credit = 200 user-facing points; use spentPoints for display). */
         spentCredit: string;
+        /** The user-facing display points spent during the period as an exact decimal string (spentCredit * 200). */
+        spentPoints: string;
         /**
          * The number of metered events during the period.
          * @minimum 0
@@ -769,6 +791,117 @@ declare module "@oomol-lab/connector" {
                */
               eventCount: number;
             }>>;
+      };
+    };
+    /** List itemized billing debit logs for the current OOMOL team within a time window of up to 31 days (within the last 365 days). Supports pagination and optional filtering by member, source, subject, sourceType, or serviceScope. User-facing amounts are in *Points fields (1 raw internal credit = 200 points); present *Points directly without multiplying again. A page may contain fewer than 100 entries due to upstream root-attribution filtering, so a partial page does not mean the end; upstream Insight returns no separate hasMore/cursor flag. */
+    "oomol_console.list_billing_logs": {
+      input: {
+        /**
+         * The number of days in the window (1 to 31). Defaults to 30 when startTime is omitted; when only startTime is provided without days, queries from startTime until now; cannot be combined with both startTime and endTime.
+         * @minimum 1
+         * @maximum 31
+         */
+        days?: number;
+        /**
+         * Optional inclusive window start timestamp in milliseconds.
+         * @exclusiveMinimum 0
+         */
+        startTime?: number;
+        /**
+         * Optional exclusive window end timestamp in milliseconds.
+         * @exclusiveMinimum 0
+         */
+        endTime?: number;
+        /**
+         * The 1-based page number to fetch (up to 100 entries per page).
+         * @minimum 1
+         * @default 1
+         */
+        page: number;
+        /**
+         * Optional team member UUID filter; omit to query the whole team.
+         * @minLength 1
+         * @pattern \S
+         */
+        actorId?: string;
+        /**
+         * Optional billing source filter.
+         * @minLength 1
+         * @pattern \S
+         */
+        source?: string;
+        /**
+         * Optional billing subject filter; requires source to be specified.
+         * @minLength 1
+         * @pattern \S
+         */
+        subject?: string;
+        /**
+         * Optional funding source type filter.
+         * @minLength 1
+         * @pattern \S
+         */
+        sourceType?: string;
+        /**
+         * Optional service scope filter.
+         * @minLength 1
+         * @pattern \S
+         */
+        serviceScope?: string;
+      };
+      output: {
+        /** The billing log scope represented by this result. */
+        scope: "team";
+        /**
+         * The current OOMOL team identifier.
+         * @minLength 1
+         * @pattern \S
+         */
+        teamId: string;
+        /** The fixed conversion factor from raw internal credits to user-facing display points (200 points per credit). */
+        displayPointsPerCredit: 200;
+        /** The time range queried in OOMOL Insight. */
+        period: {
+          /** The inclusive window start timestamp in milliseconds. */
+          startTime: number;
+          /** The exclusive window end timestamp in milliseconds. */
+          endTime: number;
+        };
+        /**
+         * The 1-based page number returned.
+         * @exclusiveMinimum 0
+         */
+        page: number;
+        /** The itemized billing debit log entries on this page. */
+        items: Array<{
+          /**
+           * The billing event identifier.
+           * @minLength 1
+           * @pattern \S
+           */
+          eventId: string;
+          /** The team member identifier that triggered the spend, if recorded. */
+          actorId: string | null;
+          /** The metering and billing source. */
+          source: string;
+          /** The billed subject under the source. */
+          subject: string;
+          /** The raw internal settlement credit debited as an exact decimal string (already multiplied by multiplier; 1 credit = 200 user-facing points; use debitPoints for display). */
+          debitCredit: string;
+          /** The user-facing display points debited as an exact decimal string (debitCredit * 200). Present this value directly to users without multiplying again. */
+          debitPoints: string;
+          /**
+           * The quantity multiplier applied to the event; defaults to 1 when omitted in historical records.
+           * @exclusiveMinimum 0
+           */
+          multiplier: number;
+          /** The funding source type (distinguishes paid vs bonus or promotional credits). */
+          sourceType: string;
+          /** The service scope from which the credit was debited. */
+          serviceScope: string;
+          /** The event occurrence timestamp in milliseconds. */
+          createdAt: number;
+        }>;
       };
     };
     /** List current-team Connection execution records visible to the authenticated user or service account. */
@@ -1013,6 +1146,100 @@ declare module "@oomol-lab/connector" {
           operationType: "read" | "write" | "destructive";
           /** Whether this action can be selected individually. */
           configurable: boolean;
+        }>;
+      };
+    };
+    /** List credit income logs (top-ups, bonuses, promotions, and compensation) for the current OOMOL team creator account within a time window of up to 31 days (within the last 365 days). User-facing amounts are in *Points fields (1 raw internal credit = 200 points); present *Points directly without multiplying again. This account income history may be shared by multiple teams. */
+    "oomol_console.list_income_logs": {
+      input: {
+        /**
+         * The number of days in the window (1 to 31). Defaults to 30 when startTime is omitted; when only startTime is provided without days, queries from startTime until now; cannot be combined with both startTime and endTime.
+         * @minimum 1
+         * @maximum 31
+         */
+        days?: number;
+        /**
+         * Optional inclusive window start timestamp in milliseconds.
+         * @exclusiveMinimum 0
+         */
+        startTime?: number;
+        /**
+         * Optional exclusive window end timestamp in milliseconds.
+         * @exclusiveMinimum 0
+         */
+        endTime?: number;
+        /**
+         * The 1-based page number to fetch (up to 100 entries per page).
+         * @minimum 1
+         * @default 1
+         */
+        page: number;
+        /**
+         * Optional income source type filter.
+         * @minLength 1
+         * @pattern \S
+         */
+        sourceType?: string;
+        /**
+         * Optional service scope filter.
+         * @minLength 1
+         * @pattern \S
+         */
+        serviceScope?: string;
+      };
+      output: {
+        /** The income log scope represented by this result. */
+        scope: "account";
+        /**
+         * The current OOMOL team identifier.
+         * @minLength 1
+         * @pattern \S
+         */
+        teamId: string;
+        /**
+         * The current team creator whose account owns the income records.
+         * @minLength 1
+         * @pattern \S
+         */
+        balanceOwnerUserId: string;
+        /** The fixed conversion factor from raw internal credits to user-facing display points (200 points per credit). */
+        displayPointsPerCredit: 200;
+        /** The time range queried in OOMOL Insight. */
+        period: {
+          /** The inclusive window start timestamp in milliseconds. */
+          startTime: number;
+          /** The exclusive window end timestamp in milliseconds. */
+          endTime: number;
+        };
+        /**
+         * The 1-based page number returned.
+         * @exclusiveMinimum 0
+         */
+        page: number;
+        /** The credit income log entries on this page. */
+        items: Array<{
+          /** The associated order number, when present. */
+          orderNumber: string | null;
+          /** The original raw internal settlement credit granted as an exact decimal string (1 credit = 200 user-facing points; use originalPoints for display). */
+          originalCredit: string;
+          /** The original user-facing display points granted as an exact decimal string (originalCredit * 200). Present this value directly to users without multiplying again. */
+          originalPoints: string;
+          /** The remaining raw internal settlement credit recorded on the log entry as an exact decimal string (1 credit = 200 user-facing points; use currentPoints for display). */
+          currentCredit: string;
+          /** The remaining user-facing display points recorded on the log entry as an exact decimal string (currentCredit * 200). Present this value directly to users without multiplying again. */
+          currentPoints: string;
+          /** The income source type (such as top-up, bonus, promotion, or compensation). */
+          sourceType: string;
+          /** The service scope eligible to consume the credited amount. */
+          serviceScope: string;
+          /** The payment amount associated with the credit entry, if any. */
+          paymentAmount: number | null;
+          /** The payment currency associated with the credit entry, if any. */
+          currency: string | null;
+          /** The expiration timestamp in milliseconds, or null when non-expiring. */
+          expiresAt: number | null;
+          /** The creation timestamp in milliseconds. */
+          createdAt: number;
         }>;
       };
     };
