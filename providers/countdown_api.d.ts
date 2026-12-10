@@ -128,11 +128,11 @@ declare module "@oomol-lab/connector" {
          */
         category_id?: string;
         /** The eBay listing type filter to apply. */
-        listing_type?: "all" | "buy it now" | "auction" | "accepts offers";
+        listing_type?: "all" | "buy_it_now" | "auction" | "accepts_offers";
         /** The eBay item condition filter to apply. */
-        condition?: "all" | "new" | "used" | "open box" | "manufacturer refurbished" | "seller refurbished" | "parts or not working" | "not specified";
+        condition?: "all" | "new" | "used" | "open_box" | "manufacturer_refurbished" | "seller_refurbished" | "parts_or_not_working" | "not_specified";
         /** The Countdown API sort option for product search results. */
-        sort_by?: "best match" | "price high to low" | "price low to high" | "price high to low plus postage" | "price low to high plus postage" | "newly listed" | "ending soonest";
+        sort_by?: "best_match" | "price_high_to_low" | "price_low_to_high" | "price_high_to_low_plus_postage" | "price_low_to_high_plus_postage" | "newly_listed" | "ending_soonest";
         /** The number of search results to request. Valid values are 60, 120, or 240. */
         num?: number;
         /**
@@ -140,10 +140,6 @@ declare module "@oomol-lab/connector" {
          * @minLength 1
          */
         facets?: string;
-        /** Whether to filter search results to sold items. */
-        sold_items?: boolean;
-        /** Whether to filter search results to completed items. */
-        completed_items?: boolean;
         /** Whether to filter search results to authorized seller items. */
         authorized_sellers?: boolean;
         /** Whether to filter search results to returns accepted items. */

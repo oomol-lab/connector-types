@@ -115,7 +115,7 @@ declare module "@oomol-lab/connector" {
         /** Whether response headers should be included when matching the response body. */
         include_header?: boolean;
         /**
-         * The HTTP status codes considered healthy by the uptime test.
+         * The HTTP status codes that trigger a downtime alert on the uptime test.
          * @minItems 1
          */
         status_codes?: Array<string | number>;
@@ -169,7 +169,7 @@ declare module "@oomol-lab/connector" {
           }>;
           /** The current status of the uptime test. */
           status?: string;
-          /** The HTTP status codes considered healthy by the uptime test. */
+          /** The HTTP status codes that trigger a downtime alert on the uptime test. */
           status_codes?: Array<string | number>;
           /** The tags assigned to the uptime test. */
           tags?: Array<string>;
@@ -261,7 +261,7 @@ declare module "@oomol-lab/connector" {
           }>;
           /** The current status of the uptime test. */
           status?: string;
-          /** The HTTP status codes considered healthy by the uptime test. */
+          /** The HTTP status codes that trigger a downtime alert on the uptime test. */
           status_codes?: Array<string | number>;
           /** The tags assigned to the uptime test. */
           tags?: Array<string>;
@@ -518,7 +518,7 @@ declare module "@oomol-lab/connector" {
           }>;
           /** The current status of the uptime test. */
           status?: string;
-          /** The HTTP status codes considered healthy by the uptime test. */
+          /** The HTTP status codes that trigger a downtime alert on the uptime test. */
           status_codes?: Array<string | number>;
           /** The tags assigned to the uptime test. */
           tags?: Array<string>;
@@ -668,7 +668,7 @@ declare module "@oomol-lab/connector" {
         /** Whether response headers should be included when matching the response body. */
         include_header?: boolean;
         /**
-         * The HTTP status codes considered healthy by the uptime test.
+         * The HTTP status codes that trigger a downtime alert on the uptime test.
          * @minItems 1
          */
         status_codes?: Array<string | number>;
@@ -722,7 +722,7 @@ declare module "@oomol-lab/connector" {
           }>;
           /** The current status of the uptime test. */
           status?: string;
-          /** The HTTP status codes considered healthy by the uptime test. */
+          /** The HTTP status codes that trigger a downtime alert on the uptime test. */
           status_codes?: Array<string | number>;
           /** The tags assigned to the uptime test. */
           tags?: Array<string>;

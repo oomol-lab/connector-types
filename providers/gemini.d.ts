@@ -65,6 +65,11 @@ declare module "@oomol-lab/connector" {
         prompt: string;
         /** The voice name for speech audio output. */
         voice_name?: string;
+        /**
+         * The request timeout in seconds, up to 300 seconds. Defaults to 10 seconds.
+         * @maximum 300
+         */
+        timeout?: number;
         /** The sampling temperature. */
         temperature?: number;
         /** The sequences that stop generation. */
@@ -112,7 +117,10 @@ declare module "@oomol-lab/connector" {
          * @minLength 1
          */
         prompt: string;
-        /** The request timeout in milliseconds. */
+        /**
+         * The request timeout in seconds, up to 300 seconds.
+         * @maximum 300
+         */
         timeout?: number;
         /** The target image resolution. */
         image_size?: "1K" | "2K" | "4K";

@@ -1436,8 +1436,6 @@ declare module "@oomol-lab/connector" {
         text?: string;
         /** Base64-encoded binary content to upload. */
         contentBase64?: string;
-        /** Optional MIME type override for inline text or base64 content. */
-        mimeType?: string;
         /** How Dropbox should handle conflicts at the destination path. */
         mode?: "add" | "overwrite" | "update";
         /** The required file revision when mode is update. */

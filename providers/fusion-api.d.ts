@@ -332,340 +332,6 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Get fal-nano-banana-2 task result */
-    "fusion-api.fal_nano_banana_2_result": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        /** Task result data. */
-        data: Record<string, unknown>;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Get fal-nano-banana-2 task state */
-    "fusion-api.fal_nano_banana_2_state": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Generate or edit images with Nano Banana 2 */
-    "fusion-api.fal_nano_banana_2_submit": {
-      input: {
-        /**
-         * Text prompt for image generation or editing
-         * @minLength 1
-         * @example "A vibrant cyberpunk cityscape at dusk"
-         */
-        prompt: string;
-        /**
-         * List of reference image URLs for image-to-image generation or editing
-         * @minItems 1
-         * @maxItems 14
-         * @example ["https://example.com/reference-image.png"]
-         */
-        imageURLs?: Array<string>;
-        /**
-         * Number of images to generate
-         * @minimum 1
-         * @maximum 4
-         * @default 1
-         * @example 1
-         */
-        numImages?: number;
-        /**
-         * Generated image aspect ratio
-         * @default "auto"
-         * @example "auto"
-         */
-        aspectRatio?: "auto" | "21:9" | "16:9" | "3:2" | "4:3" | "5:4" | "1:1" | "4:5" | "3:4" | "2:3" | "9:16";
-        /**
-         * Output image file format
-         * @default "png"
-         * @example "png"
-         */
-        outputFormat?: "jpeg" | "png" | "webp";
-        /**
-         * Content safety tolerance level, where 1 is the strictest and 6 is the loosest
-         * @default "4"
-         * @example "4"
-         */
-        safetyTolerance?: "1" | "2" | "3" | "4" | "5" | "6";
-        /**
-         * Random seed used to reproduce results with the same input
-         * @example 42
-         */
-        seed?: number;
-        /**
-         * Generated image resolution
-         * @default "1K"
-         * @example "1K"
-         */
-        resolution?: "0.5K" | "1K" | "2K" | "4K";
-        /**
-         * Whether to restrict each prompt round to a single valid result
-         * @default true
-         * @example true
-         */
-        limitGenerations?: boolean;
-        /**
-         * Whether to enable web-search-enhanced generation
-         * @example false
-         */
-        enableWebSearch?: boolean;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task session ID. */
-        sessionId: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Get fal-nano-banana-pro task result */
-    "fusion-api.fal_nano_banana_pro_result": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        /** Task result data. */
-        data: Record<string, unknown>;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Get fal-nano-banana-pro task state */
-    "fusion-api.fal_nano_banana_pro_state": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Edit images with Nano Banana Pro */
-    "fusion-api.fal_nano_banana_pro_submit": {
-      input: {
-        /**
-         * Text prompt for image generation or editing
-         * @minLength 1
-         * @example "A futuristic cityscape at night"
-         */
-        prompt: string;
-        /**
-         * List of reference image URLs for image-to-image generation or editing
-         * @maxItems 3
-         * @example ["https://example.com/ref.png"]
-         */
-        imageUrls?: Array<string>;
-        /**
-         * Generated image aspect ratio
-         * @default "1:1"
-         * @example "1:1"
-         */
-        aspectRatio?: "21:9" | "16:9" | "3:2" | "4:3" | "5:4" | "1:1" | "4:5" | "3:4" | "2:3" | "9:16";
-        /**
-         * Output image file format
-         * @default "png"
-         * @example "png"
-         */
-        outputFormat?: "png" | "jpeg" | "webp" | "jpg";
-        /**
-         * Generated image resolution
-         * @default "1K"
-         * @example "1K"
-         */
-        resolution?: "1K" | "2K" | "4K";
-        /**
-         * Number of images to generate
-         * @minimum 1
-         * @maximum 8
-         * @default 1
-         * @example 1
-         */
-        numImages?: number;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task session ID. */
-        sessionId: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Get fal-nano-banana task result */
-    "fusion-api.fal_nano_banana_result": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        /** Task result data. */
-        data: Record<string, unknown>;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Get fal-nano-banana task state */
-    "fusion-api.fal_nano_banana_state": {
-      input: {
-        /**
-         * Session ID
-         * @example "01936c8e-7890-7abc-def0-123456789abc"
-         */
-        sessionID: string;
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task state. */
-        state: "completed";
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "processing";
-        /** Task progress. */
-        progress: number;
-        [key: string]: unknown;
-      } | {
-        /** Task state. */
-        state: "failed" | "not_found";
-        /** Error message. */
-        error: string;
-        [key: string]: unknown;
-      };
-    };
-    /** Edit images with Nano Banana */
-    "fusion-api.fal_nano_banana_submit": {
-      input: {
-        /**
-         * Text prompt for image generation or editing
-         * @minLength 1
-         * @example "A beautiful landscape painting"
-         */
-        prompt: string;
-        /**
-         * List of reference image URLs for image-to-image generation or editing
-         * @minItems 1
-         * @example ["https://example.com/ref.png"]
-         */
-        imageURLs?: Array<string>;
-        /**
-         * Number of images to generate
-         * @minimum 1
-         * @example 1
-         */
-        numImages?: number;
-        /**
-         * Output image file format
-         * @example "png"
-         */
-        outputFormat?: "jpeg" | "png" | "webp";
-        /**
-         * Generated image aspect ratio
-         * @example "1:1"
-         */
-        aspectRatio?: "21:9" | "1:1" | "4:3" | "3:2" | "2:3" | "5:4" | "4:5" | "3:4" | "16:9" | "9:16";
-        [key: string]: unknown;
-      };
-      output: {
-        /** Task session ID. */
-        sessionId: string;
-        [key: string]: unknown;
-      };
-    };
     /** Get the Qwen Image Layered task result */
     "fusion-api.fal_qwen_image_layered_result": {
       input: {
@@ -1273,6 +939,352 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
       output: Record<string, unknown>;
+    };
+    /** Get the Nano Banana 2 task result. */
+    "fusion-api.nano_banana_2_result": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        /** Task result data. */
+        data: {
+          /** Generated images. */
+          images: Array<{
+            /** Image download URL. */
+            url: string;
+            /** Image MIME type. */
+            contentType: string;
+            /** Image width in pixels when available. */
+            width?: number;
+            /** Image height in pixels when available. */
+            height?: number;
+            /** Image file size in bytes when available. */
+            fileSize?: number;
+            [key: string]: unknown;
+          }>;
+          [key: string]: unknown;
+        };
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the Nano Banana 2 task state. */
+    "fusion-api.nano_banana_2_state": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Generate or edit one image with Nano Banana 2 at 0.5K to 4K. Describe the scene, or add up to 14 reference images to guide the composition and style. */
+    "fusion-api.nano_banana_2_submit": {
+      input: {
+        /**
+         * Text prompt for image generation or editing.
+         * @minLength 1
+         * @example "A blue circle on a white background."
+         */
+        prompt: string;
+        /**
+         * Optional reference image URLs for generation or editing, up to 14 images.
+         * @minItems 1
+         * @maxItems 14
+         */
+        imageURLs?: Array<string>;
+        /**
+         * Output image aspect ratio.
+         * @default "1:1"
+         */
+        aspectRatio?: "1:1" | "2:3" | "3:2" | "3:4" | "4:3" | "4:5" | "5:4" | "9:16" | "16:9" | "21:9" | "1:4" | "1:8" | "4:1" | "8:1";
+        /**
+         * Output image resolution.
+         * @default "1K"
+         */
+        resolution?: "0.5K" | "1K" | "2K" | "4K";
+        /**
+         * Enable web search to assist generation.
+         * @default false
+         */
+        enableWebSearch?: boolean;
+        /** Thinking level. */
+        thinkingLevel?: "minimal" | "high";
+      };
+      output: {
+        /** Task session ID. */
+        sessionId: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the Nano Banana 3 task result. */
+    "fusion-api.nano_banana_3_result": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        /** Task result data. */
+        data: {
+          /** Generated images. */
+          images: Array<{
+            /** Image download URL. */
+            url: string;
+            /** Image MIME type. */
+            contentType: string;
+            /** Image file size in bytes. */
+            fileSize: number;
+            [key: string]: unknown;
+          }>;
+          [key: string]: unknown;
+        };
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the Nano Banana 3 task state. */
+    "fusion-api.nano_banana_3_state": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Generate or edit images with Nano Banana 3 at 1K to 8K, with PNG or JPEG output. Add up to 14 reference images with their MIME types to guide the result; choose the thinking level to control reasoning effort. For transparent PNG output, set background to transparent. For raster layers, provide a reference image and request separate aligned background and foreground layers in the prompt; use PNG and omit background or set it to auto. All returned layers are included in the task result. */
+    "fusion-api.nano_banana_3_submit": {
+      input: {
+        /**
+         * Text prompt for image generation or editing.
+         * @minLength 1
+         * @example "A blue circle on a white background."
+         */
+        prompt: string;
+        /**
+         * Output image aspect ratio.
+         * @default "auto"
+         */
+        aspectRatio?: "auto" | "1:1" | "2:3" | "3:2" | "3:4" | "4:3" | "4:5" | "5:4" | "9:16" | "16:9" | "21:9" | "1:4" | "1:8" | "4:1" | "8:1";
+        /**
+         * Output image resolution.
+         * @default "1K"
+         */
+        resolution?: "1K" | "2K" | "4K" | "8K";
+        /**
+         * Thinking level.
+         * @default "medium"
+         */
+        thinkingLevel?: "minimal" | "medium" | "high";
+        /**
+         * Optional reference images, up to 14 images.
+         * @minItems 1
+         * @maxItems 14
+         */
+        referenceImages?: Array<{
+          /**
+           * Public reference image URL.
+           * @format uri
+           */
+          url: string;
+          /** Reference image MIME type. */
+          contentType: "image/png" | "image/jpeg" | "image/webp" | "image/heic" | "image/heif";
+        }>;
+        /** Background mode. Defaults to auto when omitted. Transparent requires PNG; for raster layers use auto or omit this field. */
+        background?: "auto" | "transparent" | "opaque";
+        /**
+         * Output image format.
+         * @default "png"
+         */
+        outputFormat?: "png" | "jpeg";
+      };
+      output: {
+        /** Task session ID. */
+        sessionId: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the Nano Banana Pro task result. */
+    "fusion-api.nano_banana_pro_result": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        /** Task result data. */
+        data: {
+          /** Generated images. */
+          images: Array<{
+            /** Image download URL. */
+            url: string;
+            /** Image MIME type. */
+            contentType: string;
+            /** Image width in pixels when available. */
+            width?: number;
+            /** Image height in pixels when available. */
+            height?: number;
+            /** Image file size in bytes when available. */
+            fileSize?: number;
+            [key: string]: unknown;
+          }>;
+          [key: string]: unknown;
+        };
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the Nano Banana Pro task state. */
+    "fusion-api.nano_banana_pro_state": {
+      input: {
+        /**
+         * Session ID
+         * @example "01936c8e-7890-7abc-def0-123456789abc"
+         */
+        sessionID: string;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Task state. */
+        state: "completed";
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "processing";
+        /** Task progress. */
+        progress: number;
+        [key: string]: unknown;
+      } | {
+        /** Task state. */
+        state: "failed" | "not_found";
+        /** Error message. */
+        error: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Generate or edit one image with Nano Banana Pro at 1K, 2K, or 4K. Describe the scene, or add up to 14 reference images to guide the composition and style. */
+    "fusion-api.nano_banana_pro_submit": {
+      input: {
+        /**
+         * Text prompt for image generation or editing.
+         * @minLength 1
+         * @example "A blue circle on a white background."
+         */
+        prompt: string;
+        /**
+         * Optional reference image URLs for generation or editing, up to 14 images.
+         * @minItems 1
+         * @maxItems 14
+         */
+        imageURLs?: Array<string>;
+        /**
+         * Output image aspect ratio.
+         * @default "1:1"
+         */
+        aspectRatio?: "1:1" | "2:3" | "3:2" | "3:4" | "4:3" | "4:5" | "5:4" | "9:16" | "16:9" | "21:9";
+        /**
+         * Output image resolution.
+         * @default "1K"
+         */
+        resolution?: "1K" | "2K" | "4K";
+        /**
+         * Enable web search to assist generation.
+         * @default false
+         */
+        enableWebSearch?: boolean;
+      };
+      output: {
+        /** Task session ID. */
+        sessionId: string;
+        [key: string]: unknown;
+      };
     };
     /** Get image text recognition and Chinese typo correction results */
     "fusion-api.oomol_ocr_result": {
@@ -2595,14 +2607,14 @@ declare module "@oomol-lab/connector" {
       input: {
         /**
          * Video generation model
-         * @default "doubao-seedance-2-0-260128"
-         * @example "doubao-seedance-2-0-260128"
+         * @default "doubao-seedance-2-5-260628"
+         * @example "doubao-seedance-2-5-260628"
          */
-        model?: "doubao-seedance-2-0-260128" | "doubao-seedance-2-0-fast-260128" | "doubao-seedance-2-5-260628";
+        model?: "doubao-seedance-2-5-260628";
         /**
          * Video generation prompt
          * @minLength 1
-         * @maxLength 1000
+         * @maxLength 10000
          * @example "一只小猫在窗边晒太阳，镜头缓慢推进。"
          */
         prompt?: string;
@@ -2721,7 +2733,7 @@ declare module "@oomol-lab/connector" {
          */
         ratio?: "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "21:9" | "adaptive";
         /**
-         * Video duration in seconds. Supported values depend on the selected model; use -1 to let the model choose automatically. Unsupported values are rejected by the upstream API.
+         * Video duration in seconds. Seedance 2.5 supports 4 to 30 seconds or -1 (auto; edit mode requires -1).
          * @default 5
          * @example 5
          */

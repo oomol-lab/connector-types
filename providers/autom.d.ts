@@ -11,12 +11,12 @@ declare module "@oomol-lab/connector" {
          */
         query: string;
         /**
-         * Bing market code (e.g., "en-US").
+         * Two-letter country code to search from (e.g., "us").
          * @minLength 1
          */
-        market?: string;
+        country?: string;
         /**
-         * Page of results, starting at 1.
+         * Page of results, starting at 1. Pages after the first are not limited to the country.
          * @minimum 1
          */
         page?: number;

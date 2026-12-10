@@ -78,7 +78,7 @@ declare module "@oomol-lab/connector" {
           };
           /** The holiday type list returned by Calendarific. */
           type: Array<string>;
-          /** The first holiday type when available. */
+          /** The primary holiday type reported by Calendarific, falling back to the first type when absent. */
           primaryType: string | null;
           /** The locations string returned by Calendarific. */
           locations: string | null;
