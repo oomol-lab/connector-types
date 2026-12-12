@@ -256,6 +256,20 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
+    /** Get metadata for a Figma folder. */
+    "figma.get_folder_metadata": {
+      input: {
+        /**
+         * The Figma folder ID.
+         * @minLength 1
+         */
+        folderId: string;
+      };
+      output: {
+        /** The raw JSON object returned by the Figma API. */
+        metadata: Record<string, unknown>;
+      };
+    };
     /** Get temporary download URLs for image fills used in a Figma file. */
     "figma.get_image_fills": {
       input: {
@@ -270,20 +284,6 @@ declare module "@oomol-lab/connector" {
         images: Record<string, string>;
         /** The raw JSON object returned by the Figma API. */
         raw: Record<string, unknown>;
-      };
-    };
-    /** Get metadata for a Figma project. */
-    "figma.get_project_metadata": {
-      input: {
-        /**
-         * The Figma project ID.
-         * @minLength 1
-         */
-        projectId: string;
-      };
-      output: {
-        /** The raw JSON object returned by the Figma API. */
-        metadata: Record<string, unknown>;
       };
     };
     /** Get metadata for a published Figma style by key. */
@@ -433,14 +433,14 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
-    /** List files in a Figma project. */
-    "figma.list_project_files": {
+    /** List files in a Figma folder. */
+    "figma.list_folder_files": {
       input: {
         /**
-         * The Figma project ID.
+         * The Figma folder ID.
          * @minLength 1
          */
-        projectId: string;
+        folderId: string;
         /** Whether Figma should include branch metadata for files. */
         branchData?: boolean;
       };
@@ -451,8 +451,24 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
-    /** List projects visible to the authenticated user in a Figma team. */
-    "figma.list_team_projects": {
+    /** List direct subfolders of a Figma folder. Call again with a returned folder ID to explore deeper levels. */
+    "figma.list_folder_subfolders": {
+      input: {
+        /**
+         * The parent Figma folder ID.
+         * @minLength 1
+         */
+        folderId: string;
+      };
+      output: {
+        /** The raw JSON array returned by the Figma API. */
+        folders: Array<Record<string, unknown>>;
+        /** The raw JSON object returned by the Figma API. */
+        raw: Record<string, unknown>;
+      };
+    };
+    /** List top-level folders visible to the authenticated user in a Figma team. */
+    "figma.list_team_folders": {
       input: {
         /**
          * The Figma team ID from a Figma team URL.
@@ -462,7 +478,7 @@ declare module "@oomol-lab/connector" {
       };
       output: {
         /** The raw JSON array returned by the Figma API. */
-        projects: Array<Record<string, unknown>>;
+        folders: Array<Record<string, unknown>>;
         /** The raw JSON object returned by the Figma API. */
         raw: Record<string, unknown>;
       };
