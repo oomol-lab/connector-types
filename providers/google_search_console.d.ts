@@ -216,7 +216,7 @@ declare module "@oomol-lab/connector" {
         /** Dimensions used to group result rows. */
         dimensions?: Array<"date" | "hour" | "query" | "page" | "country" | "device" | "searchAppearance">;
         /** The Google search type to query. */
-        type?: "web" | "image" | "video" | "news" | "discover" | "googleNews";
+        type?: "web" | "webMultimodal" | "image" | "video" | "news" | "discover" | "googleNews";
         /** Dimension filter groups applied to the query. */
         dimensionFilterGroups?: Array<{
           /** How filters in the group are combined. */
@@ -249,6 +249,8 @@ declare module "@oomol-lab/connector" {
         startRow?: number;
         /** Whether to include fresh or final-only data. */
         dataState?: "final" | "all" | "hourly_all";
+        /** Performance scope: overall includes all results; generativeAi selects AI features, supports web, webMultimodal or discover, excludes the query dimension, and omits position. */
+        scope?: "overall" | "generativeAi";
       };
       output: {
         /** Rows returned by Search Console. */
@@ -261,8 +263,8 @@ declare module "@oomol-lab/connector" {
           impressions: number;
           /** Click-through rate for this row. */
           ctr: number;
-          /** Average position for this row. */
-          position: number;
+          /** Average position for this row, omitted when not reported by Google. */
+          position?: number;
         }>;
         /** The aggregation type used in the response when Search Console returns one. */
         responseAggregationType: string | null;

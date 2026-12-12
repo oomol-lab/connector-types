@@ -6,7 +6,7 @@ declare module "@oomol-lab/connector" {
     "minimax.create_response": {
       input: {
         /**
-         * MiniMax text model; defaults to MiniMax-M3.1-Flash. Explicit model IDs are preserved.
+         * MiniMax text model: MiniMax-M3.1-Flash (default), MiniMax-M4, or MiniMax-M3. Explicit model IDs are preserved.
          * @minLength 1
          * @pattern \S
          * @default "MiniMax-M3.1-Flash"
@@ -125,7 +125,7 @@ declare module "@oomol-lab/connector" {
             type?: "text";
           };
         };
-        /** MiniMax reasoning control. Flash defaults to max; MiniMax-M3 defaults to none when omitted. */
+        /** MiniMax reasoning control. MiniMax-M3.1-Flash and MiniMax-M4 default to max; MiniMax-M3 defaults to none when omitted. */
         reasoning?: {
           /** Reasoning effort value. */
           effort?: "minimal" | "low" | "medium" | "high" | "none" | "xhigh" | "max";
@@ -228,7 +228,7 @@ declare module "@oomol-lab/connector" {
     "minimax.estimate_input_tokens": {
       input: {
         /**
-         * MiniMax text model; defaults to MiniMax-M3.1-Flash. Explicit model IDs are preserved.
+         * MiniMax text model: MiniMax-M3.1-Flash (default), MiniMax-M4, or MiniMax-M3. Explicit model IDs are preserved.
          * @minLength 1
          * @pattern \S
          * @default "MiniMax-M3.1-Flash"
@@ -322,7 +322,7 @@ declare module "@oomol-lab/connector" {
             type?: "text";
           };
         };
-        /** MiniMax reasoning control. Flash defaults to max; MiniMax-M3 defaults to none when omitted. */
+        /** MiniMax reasoning control. MiniMax-M3.1-Flash and MiniMax-M4 default to max; MiniMax-M3 defaults to none when omitted. */
         reasoning?: {
           /** Reasoning effort value. */
           effort?: "minimal" | "low" | "medium" | "high" | "none" | "xhigh" | "max";
