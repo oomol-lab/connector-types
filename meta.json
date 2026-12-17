@@ -1,9 +1,9 @@
 {
   "package": "@oomol-lab/connector-types",
   "version": "0.1.0",
-  "generatedFrom": "sha256:51480b4ed999d6e501c8cffb977600e4d77c00e034ced40bda0e66afeeca26bb",
-  "providerCount": 1770,
-  "actionCount": 23796,
+  "generatedFrom": "sha256:b3acf1614a90ccca0d4a68c1ff66e1601076a274a3903abec29c1fbf3d1beb73",
+  "providerCount": 1791,
+  "actionCount": 24067,
   "connectorContractTarget": "RegistryEntry { input: unknown; output: unknown }",
   "connectorPkgVersion": ">=0.1.0"
 }
