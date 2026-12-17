@@ -187,6 +187,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -324,6 +329,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -518,6 +528,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -642,6 +657,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -949,6 +969,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -1104,6 +1129,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**
@@ -1158,6 +1188,11 @@ declare module "@oomol-lab/connector" {
            * @format uri
            */
           shortUrl?: string;
+          /**
+           * The last activity time on the card, including checklist updates.
+           * @format date-time
+           */
+          dateLastActivity?: string;
           /** Whether the card is closed. */
           closed?: boolean;
           /**

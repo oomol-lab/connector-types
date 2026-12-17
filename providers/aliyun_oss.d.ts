@@ -16,7 +16,7 @@ declare module "@oomol-lab/connector" {
          */
         objectKey: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -46,7 +46,7 @@ declare module "@oomol-lab/connector" {
          */
         objectKey: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -88,7 +88,7 @@ declare module "@oomol-lab/connector" {
          */
         objectKey: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -130,7 +130,7 @@ declare module "@oomol-lab/connector" {
          */
         objectKey: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -173,7 +173,7 @@ declare module "@oomol-lab/connector" {
     "aliyun_oss.list_buckets": {
       input: {
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -222,7 +222,7 @@ declare module "@oomol-lab/connector" {
          */
         bucket: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;
@@ -294,7 +294,7 @@ declare module "@oomol-lab/connector" {
          */
         objectKey: string;
         /**
-         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Federated connections must provide it on each call. AK/SK connections can omit it to reuse the connected default endpoint.
+         * The OSS endpoint, for example `oss-cn-hangzhou.aliyuncs.com`. Defaults to the connection endpoint. Overrides must match that endpoint or use an official OSS service host.
          * @minLength 1
          */
         endpoint?: string;

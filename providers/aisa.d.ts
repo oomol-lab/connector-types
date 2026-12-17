@@ -2,6 +2,77 @@ import "@oomol-lab/connector";
 
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
+    /** Allowlist a consumer. Business Agent. One E.164 number per call. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.add_business_agent_allowlisted_user": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** consumer_phone_number for this operation. */
+        consumer_phone_number: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** E.164 phone number. */
+        consumer_phone_number?: string;
+        /** Upstream id result. */
+        id?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Add a website to crawl. Business Agent. Meta crawls the site into the agent knowledge and recrawls it periodically; check `crawl_status` and `crawl_error` on read. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.add_business_agent_website": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** excluded_sub_domains for this operation. */
+        excluded_sub_domains?: Array<string>;
+        /** excluded_url_patterns for this operation. */
+        excluded_url_patterns?: Array<string>;
+        /** included_sub_domains for this operation. */
+        included_sub_domains?: Array<string>;
+        /** Only URLs containing one of these substrings are ingested. */
+        included_url_patterns?: Array<string>;
+        /** Crawl only these exact pages instead of the whole site. */
+        single_urls?: Array<string>;
+        /**
+         * url for this operation.
+         * @format uri
+         */
+        url: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Save a Walmart keyword to a Sorftime favorites folder. */
     "aisa.add_linkfox_walmart_favorite_keyword": {
       input: {
@@ -155,6 +226,44 @@ declare module "@oomol-lab/connector" {
         requestConsumed?: number;
         /** `sorftime` */
         sourceType?: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Add participants. WhatsApp. Add participants to a WhatsApp group. Maximum 8 participants per request. A group holds at most 8 participants in total (a Meta limit), so later requests cannot grow a group past 8. Meta documents groups as invite-only, so people normally join through the group's invite link.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.add_whatsapp_group_participants": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Phone numbers in E.164 format (max 8)
+         * @maxItems 8
+         */
+        phoneNumbers: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -461,6 +570,41 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Approve join requests. WhatsApp. Approve pending join requests for a WhatsApp group.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.approve_whatsapp_group_join_requests": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Phone numbers to approve */
+        phoneNumbers: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Audit one webpage with DataForSEO and return its SEO checks, page metrics, and optional rendering results. Avoid concurrent requests for the same host. Stored HTML and markup reports can be read using the returned task ID. */
     "aisa.audit_dataforseo_page": {
       input: {
@@ -757,6 +901,47 @@ declare module "@oomol-lab/connector" {
       output: {
         /** Place and query predictions; place IDs can be used for geocoding. */
         suggestions?: Array<Record<string, unknown>>;
+        [key: string]: unknown;
+      };
+    };
+    /** Block users. WhatsApp. Block one or more WhatsApp users on this number. Blocked users cannot message your number or see that you are online, and your sends to them return an error.
+
+### Meta constraints
+
+These are surfaced per-user in `failed`; the request itself still succeeds for the rest of the batch.
+
+- Only users who messaged your business within the last 24 hours can be blocked (failures outside the window report "Re-engagement required"). - Up to 1,000 users per request; the blocklist caps at 64,000. - Other WhatsApp Business accounts cannot be blocked.
+
+A write: needs messaging:write and is audited. */
+    "aisa.block_whatsapp_users": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Phone numbers (E.164, e.g. "+16505551234") or WhatsApp user IDs to block.
+         * @minItems 1
+         * @maxItems 1000
+         */
+        users: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Users successfully blocked. */
+        blocked?: Array<unknown>;
+        /** Users that could not be blocked, with reasons. */
+        failed?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -1660,6 +1845,55 @@ declare module "@oomol-lab/connector" {
         errorCode: string | null;
       };
     };
+    /** Connect Gmail, Outlook or WhatsApp through hosted authorization. Open authorizationUrl; the backend completes the connection independently of client polling. */
+    "aisa.connect_messaging_account": {
+      input: {
+        /** Messaging platform to authorize. */
+        platform: "google" | "microsoft" | "whatsapp";
+        /**
+         * Stable key for the same authorization request.
+         * @minLength 1
+         * @maxLength 128
+         */
+        requestKey?: string;
+        /**
+         * Owned Messaging connection to reauthorize.
+         * @format uuid
+         */
+        reconnectConnectionId?: string;
+        /** WhatsApp onboarding: api for API-only use, business_app to keep the Business App. */
+        onboarding?: "api" | "business_app";
+        /** Mailbox address to preselect during authorization. */
+        loginHint?: string;
+        /**
+         * Post-authorization redirect URL registered in the AIsa redirect allowlist.
+         * @format uri
+         */
+        redirectUrl?: string;
+      };
+      output: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The upstream platform identifier. */
+        platform: string;
+        /** Connection state: starting, pending, active, failed, disconnecting, disconnected, superseded, or reconciliation_required. */
+        status: string;
+        /** The connected account display name, when available. */
+        accountLabel: string | null;
+        /**
+         * The authorization deadline. An active connection does not expire at this time.
+         * @format date-time
+         */
+        expiresAt: string;
+        /** Open this private URL to authorize the account. Null when no authorization is pending. */
+        authorizationUrl: string | null;
+        /** A connection error code, when available. */
+        errorCode: string | null;
+      };
+    };
     /** Start a Social account authorization through OOMOL Marketplace. Open authorizationUrl; the backend completes binding even when the caller stops polling. */
     "aisa.connect_social_account": {
       input: {
@@ -1676,6 +1910,67 @@ declare module "@oomol-lab/connector" {
          * @format uuid
          */
         reconnectConnectionId?: string;
+      };
+      output: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The upstream platform identifier. */
+        platform: string;
+        /** Connection state: starting, pending, active, failed, disconnecting, disconnected, superseded, or reconciliation_required. */
+        status: string;
+        /** The connected account display name, when available. */
+        accountLabel: string | null;
+        /**
+         * The authorization deadline. An active connection does not expire at this time.
+         * @format date-time
+         */
+        expiresAt: string;
+        /** Open this private URL to authorize the account. Null when no authorization is pending. */
+        authorizationUrl: string | null;
+        /** A connection error code, when available. */
+        errorCode: string | null;
+      };
+    };
+    /** Connect a WhatsApp Business number using its Meta system-user token. Credentials are forwarded once and are not stored in the OOMOL connection record. */
+    "aisa.connect_whatsapp_credentials": {
+      input: {
+        /**
+         * Stable key for the same authorization request.
+         * @minLength 1
+         * @maxLength 128
+         */
+        requestKey?: string;
+        /**
+         * Owned Messaging connection to reauthorize.
+         * @format uuid
+         */
+        reconnectConnectionId?: string;
+        /** WhatsApp platform credentials. */
+        credentials: {
+          /**
+           * Permanent Meta system-user token with whatsapp_business_management and whatsapp_business_messaging permissions.
+           * @minLength 1
+           */
+          accessToken: string;
+          /**
+           * WhatsApp phone number ID.
+           * @minLength 1
+           */
+          phoneNumberId: string;
+          /**
+           * WhatsApp Business Account ID.
+           * @minLength 1
+           */
+          wabaId: string;
+          /**
+           * Two-step verification PIN, when configured.
+           * @minLength 1
+           */
+          pin?: string;
+        };
       };
       output: {
         /**
@@ -2616,6 +2911,301 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Create the agent. Business Agent. Creates the Meta Business Agent on the number and schedules Meta's data preparation.
+
+Requires the terms to be accepted. Eligibility is checked first, and an ineligible number answers 403 `business_agent_not_eligible`.
+
+### Setup order
+
+Not idempotent: call it once, then:
+
+1. Configure knowledge and skills.
+2. Enable it through the settings.
+
+Configuration calls made in the first minute can still answer `business_agent_not_found` while Meta prepares the workspace.
+
+A write: needs messaging:write and is audited. If configuration returns business_agent_not_found shortly after creation, wait for preparation and retry the configuration; do not create the agent again. */
+    "aisa.create_business_agent": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream agentId result. */
+        agentId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create a connector. Business Agent. Base URL plus how to authenticate (OAuth client credentials, API key or none). Names are unique per number. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_business_agent_connector": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** auth_config for this operation. */
+        auth_config?: {
+          /** Where the connector injects the API key on each call. */
+          api_key?: {
+            /** body_params for this operation. */
+            body_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** headers for this operation. */
+            headers?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** query_params for this operation. */
+            query_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            [key: string]: unknown;
+          };
+          /** oauth2_client_credentials for this operation. */
+          oauth2_client_credentials?: {
+            /** client_id for this operation. */
+            client_id: string;
+            /** client_secret for this operation. */
+            client_secret: string;
+            /** scopes_to_request for this operation. */
+            scopes_to_request?: Array<string>;
+            /** token_request_content_type for this operation. */
+            token_request_content_type?: string;
+            /**
+             * token_url for this operation.
+             * @format uri
+             */
+            token_url: string;
+            [key: string]: unknown;
+          };
+          [key: string]: unknown;
+        };
+        /** auth_type for this operation. */
+        auth_type: "OAUTH2_CLIENT_CREDENTIALS" | "API_KEY" | "NONE";
+        /**
+         * Public HTTPS URL reachable from Meta.
+         * @format uri
+         */
+        base_url: string;
+        /** connector_protocol for this operation. */
+        connector_protocol?: string;
+        /** Tell the agent what the service provides. */
+        description?: string;
+        /** Unique per number. */
+        name: string;
+        /** requires_certificate for this operation. */
+        requires_certificate?: boolean;
+        /** user_auth_injection_config for this operation. */
+        user_auth_injection_config?: {
+          /** field_name for this operation. */
+          field_name: string;
+          /** location for this operation. */
+          location: string;
+          /** prefix for this operation. */
+          prefix?: string;
+          [key: string]: unknown;
+        };
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create a connector tool. Business Agent. One operation on the connector, with the request definition Meta uses to build the outbound call from the conversation. Type the body params explicitly. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_business_agent_connector_tool": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** When and how the agent should use the operation. */
+        description: string;
+        /** name for this operation. */
+        name: string;
+        /** Meta request definition: method, path, path_parameters, query_parameters, headers and a typed body schema (content_type, params, required). */
+        request_definition: Record<string, unknown>;
+        /** transformation_spec for this operation. */
+        transformation_spec?: Record<string, unknown>;
+        /** user_auth_action_config for this operation. */
+        user_auth_action_config?: Record<string, unknown>;
+        /** user_auth_required for this operation. */
+        user_auth_required?: boolean;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create a FAQ. Business Agent. One specific question per entry; beyond a few hundred entries retrieval quality drops. Not idempotent.
+
+A write: needs messaging:write and is audited. If configuration returns business_agent_not_found shortly after creation, wait for preparation and retry the configuration; do not create the agent again. */
+    "aisa.create_business_agent_faq": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Self-contained; the agent retrieves entries independently.
+         * @maxLength 8000
+         */
+        answer: string;
+        /** metadata for this operation. */
+        metadata?: Record<string, string>;
+        /**
+         * Phrase it the way a customer would ask it; one topic per entry.
+         * @maxLength 1000
+         */
+        question: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create a skill. Business Agent. Behavioral instructions in the brand voice. Reads back `pending_review` until Meta content review passes it. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_business_agent_skill": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * When the agent should apply the skill.
+         * @maxLength 1024
+         */
+        description?: string;
+        /**
+         * The instructions themselves. Avoid two skills that both claim priority for the same situation.
+         * @maxLength 20000
+         */
+        skill: string;
+        /**
+         * Lowercase letters, digits and hyphens, e.g. greeting-skill.
+         * @maxLength 64
+         * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+         */
+        title?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create a UI skill. Business Agent. Tells the agent when to send a rich component (CTA URL button, image, carousel, list, reply buttons, location, Flow) and what to put in it. Not idempotent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_business_agent_ui_skill": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** component_type for this operation. */
+        component_type: "carousel_quick_reply" | "carousel_url" | "cta_url" | "flow" | "image" | "interactive_list" | "interactive_reply_buttons" | "location" | "location_request";
+        /** Required for component_type flow, rejected otherwise. */
+        flow_id?: number;
+        /** When to send the component and everything needed to fill its fields. */
+        instruction: string;
+        /** status for this operation. */
+        status: "enabled" | "disabled";
+        /** title for this operation. */
+        title?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Compute Jina embedding vectors for supplied text without storing a retrieval index. AISA documents 1024-dimensional output for the supported models; billing is token-based. */
     "aisa.create_jina_embeddings": {
       input: {
@@ -2789,8 +3379,18 @@ declare module "@oomol-lab/connector" {
             contentPreviewConfirmed?: boolean;
             /** True only after the user explicitly consents to posting on TikTok. */
             expressConsentGiven?: boolean;
-            /** TikTok commercial disclosure. */
+            /** TikTok commercial disclosure from creator-info: none, own-brand promotion (brand_organic), or paid partnership (brand_content). brand_content cannot use SELF_ONLY. */
             commercialContentType?: "none" | "brand_organic" | "brand_content";
+            /** TikTok: label the post as AI-generated when publishing. Set this before publication; updating an already-published TikTok post is not supported. Independent of commercial disclosure. */
+            videoMadeWithAi?: boolean;
+            /** TikTok: also disclose a paid partnership; only alongside commercialContentType brand_organic. */
+            brandPartnerPromote?: boolean;
+            /** TikTok: also disclose the creator's own brand; only alongside commercialContentType brand_content. */
+            isBrandOrganicPost?: boolean;
+            /** Platform media type override. TikTok accepts video or photo and otherwise derives it from the media items. */
+            mediaType?: string;
+            /** Platform-specific description. TikTok uses this for photo post captions (1 to 4000 characters). */
+            description?: string;
             /** The user's explicit YouTube audience choice. */
             madeForKids?: boolean;
             /** YouTube video visibility. */
@@ -2835,6 +3435,191 @@ declare module "@oomol-lab/connector" {
         title?: string | null;
         /** The upstream updatedAt field. */
         updatedAt?: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** Provision CTWA dataset. WhatsApp. Creates (or fetches, if one already exists) the Meta dataset that
+Click-to-WhatsApp ad events are reported against via the Conversions
+API, and persists its ID on the account as `metadata.metaCapiDatasetId`.
+
+The call is GET-first idempotent: a WABA can only own one CTWA
+dataset, so a second call after a successful provision is a safe no-op
+that returns the same ID with `created: false`.
+
+Requires the connected WhatsApp account's token to carry the
+`whatsapp_business_manage_events` permission.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_whatsapp_conversion_dataset": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** True if Meta created a new dataset on this call; false if one already existed */
+        created?: boolean;
+        /** Meta dataset ID linked to the WABA */
+        datasetId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create flow. WhatsApp flows. Create a new WhatsApp Flow in DRAFT status. Optionally clone an existing flow. After creating, upload a Flow JSON definition, then publish to make it sendable.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_whatsapp_flow": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** When cloning, true keeps the clone in cloneFlowId's version lineage (auto-numbered next version); false/absent creates an independent flow. Ignored without cloneFlowId. */
+        asVersion?: boolean;
+        /**
+         * Flow categories
+         * @minItems 1
+         */
+        categories: Array<"SIGN_UP" | "SIGN_IN" | "APPOINTMENT_BOOKING" | "LEAD_GENERATION" | "CONTACT_US" | "CUSTOMER_SUPPORT" | "SURVEY" | "OTHER">;
+        /** Optional: ID of an existing flow to clone the Flow JSON from */
+        cloneFlowId?: string;
+        /**
+         * HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version "3.0" for the endpoint to be used.
+         * @format uri
+         */
+        endpointUri?: string;
+        /**
+         * Flow display name
+         * @maxLength 128
+         */
+        name: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream flow result. */
+        flow?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create group. WhatsApp. Create a new WhatsApp group chat. Returns the group ID and optionally an invite link.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_whatsapp_group": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Group description (max 2048 characters)
+         * @maxLength 2048
+         */
+        description?: string;
+        /** Whether users need approval to join via invite link */
+        joinApprovalMode?: "approval_required" | "auto_approve";
+        /**
+         * Group name (max 128 characters)
+         * @maxLength 128
+         */
+        subject: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream group result. */
+        group?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create invite link. WhatsApp. Create a new invite link for a WhatsApp group. The previous link is revoked.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_whatsapp_group_invite_link": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream inviteLink result. */
+        inviteLink?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Create template. WhatsApp. Create a new message template. Supports two modes:
+
+Custom template: Provide components with your own content. Submitted to Meta for review (can take up to 24h).
+
+Library template: Provide library_template_name instead of components to use a pre-built template
+from Meta's template library. Library templates are pre-approved (no review wait). You can optionally
+customize parameters and buttons via library_template_body_inputs and library_template_button_inputs.
+
+A write: needs messaging:write and is audited. */
+    "aisa.create_whatsapp_template": {
+      input: Record<string, unknown>;
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream template result. */
+        template?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -3001,6 +3786,267 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Delete a connector. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_connector": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete a connector tool. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_connector_tool": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /** toolId for this operation. */
+        toolId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete a FAQ. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_faq": {
+      input: {
+        /** faqId for this operation. */
+        faqId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete a knowledge file. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_file": {
+      input: {
+        /** fileId for this operation. */
+        fileId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Reset business information. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_information": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete a skill. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_skill": {
+      input: {
+        /** skillId for this operation. */
+        skillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete a UI skill. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_ui_skill": {
+      input: {
+        /** uiSkillId for this operation. */
+        uiSkillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Remove a crawled website. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_business_agent_website": {
+      input: {
+        /** websiteId for this operation. */
+        websiteId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Move a message to trash. Email.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_messaging_email_message": {
+      input: {
+        /** messageId for this operation. */
+        messageId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Deletes or cancels a post. Published posts return 409 post_published. Deleting a publishing or partial post stops pending platforms; platforms already in flight may still publish. */
     "aisa.delete_social_post": {
       input: {
@@ -3026,6 +4072,229 @@ declare module "@oomol-lab/connector" {
         id?: string | null;
         /** The upstream notice field. */
         notice?: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete business username. WhatsApp. Release the currently claimed WhatsApp Business username from the account. After deletion the username becomes available for other accounts to claim.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_business_profile_username": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Clear ice breakers and commands. WhatsApp. Remove every prompt and command and turn the welcome message off.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_conversational_automation": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete flow. WhatsApp flows. Delete a DRAFT flow. This is irreversible. Only flows in DRAFT status can be deleted.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_flow": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete group. WhatsApp. Delete a WhatsApp group and remove all participants.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_group": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete template. WhatsApp. Permanently delete a message template.
+
+**Without `language` this deletes every language variant of the name** (Meta's own
+contract for deletion by name). Pass `language` to delete one variant only; the response
+`scope` says which happened. Meta keeps a deleted approved template in `PENDING_DELETION`
+for a while and the name cannot be reused for 30 days.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_templates_by_name": {
+      input: {
+        /** Template name (the family). */
+        templateName: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Delete only this language variant (e.g. es). Omit to delete the whole family. */
+        language?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** The deleted variant; only when scope is language. */
+        language?: string;
+        /** Upstream message result. */
+        message?: string;
+        /** Whether the whole family or one variant was deleted. */
+        scope?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete template by id. WhatsApp. Delete one language variant by its Meta id. Other languages of the same name are untouched. The name cannot be reused for 30 days once its last variant is deleted.
+
+A write: needs messaging:write and is audited. */
+    "aisa.delete_whatsapp_templates_id_by_id": {
+      input: {
+        /** Meta template id (numeric). */
+        templateId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream language result. */
+        language?: string;
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream scope result. */
+        scope?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Deprecate flow. WhatsApp flows. Deprecate a PUBLISHED flow. This is irreversible. Deprecated flows cannot be sent
+or opened, but existing active sessions may continue until they complete.
+
+A write: needs messaging:write and is audited. */
+    "aisa.deprecate_whatsapp_flow": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -3107,6 +4376,38 @@ declare module "@oomol-lab/connector" {
     };
     /** Disable an owned Ads connection immediately and schedule upstream disconnection. Check status until disconnected; this does not cancel published or scheduled content. */
     "aisa.disconnect_ads_connection": {
+      input: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The upstream platform identifier. */
+        platform: string;
+        /** Connection state: starting, pending, active, failed, disconnecting, disconnected, superseded, or reconciliation_required. */
+        status: string;
+        /** The connected account display name, when available. */
+        accountLabel: string | null;
+        /**
+         * The authorization deadline. An active connection does not expire at this time.
+         * @format date-time
+         */
+        expiresAt: string;
+        /** Open this private URL to authorize the account. Null when no authorization is pending. */
+        authorizationUrl: string | null;
+        /** A connection error code, when available. */
+        errorCode: string | null;
+      };
+    };
+    /** Disconnect an owned Messaging account. Local access stops immediately; the backend completes upstream cleanup. */
+    "aisa.disconnect_messaging_account": {
       input: {
         /**
          * The opaque OOMOL connection ID returned by a connect or list action.
@@ -3235,6 +4536,35 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Download an email attachment through an owned OOMOL Messaging connection. Returns a private signed downloadUrl valid for one hour; fetch that URL to obtain the file bytes. */
+    "aisa.download_messaging_email_attachment": {
+      input: {
+        /** attachmentId for this operation. */
+        attachmentId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** messageId for this operation. */
+        messageId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        /** Private signed download URL, valid for one hour. */
+        downloadUrl?: string;
+        /** Media MIME type. */
+        contentType?: string;
+        /** File size in bytes. */
+        sizeBytes?: number;
+        /** Download URL expiry time. */
+        expiresAt?: string;
+        [key: string]: unknown;
+      };
+    };
     /** Get a hosted download URL for an OpenAlex work's available PDF or compressed TEI XML content. Check the work's has_content flags before requesting a format. */
     "aisa.download_openalex_work_content": {
       input: {
@@ -3258,6 +4588,33 @@ declare module "@oomol-lab/connector" {
           s3url?: string;
           [key: string]: unknown;
         };
+        [key: string]: unknown;
+      };
+    };
+    /** Download a WhatsApp media file through an owned OOMOL Messaging connection. Returns a private signed downloadUrl valid for one hour; fetch that URL to obtain the file bytes. */
+    "aisa.download_whatsapp_media": {
+      input: {
+        /** The media id from `attachments[].payload.id`. */
+        mediaId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        /** Private signed download URL, valid for one hour. */
+        downloadUrl?: string;
+        /** Media MIME type. */
+        contentType?: string;
+        /** File size in bytes. */
+        sizeBytes?: number;
+        /** Download URL expiry time. */
+        expiresAt?: string;
         [key: string]: unknown;
       };
     };
@@ -4559,6 +5916,113 @@ declare module "@oomol-lab/connector" {
         };
         /** Supplier response metadata. */
         meta?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
+    /** Find decision-maker contacts with verified work emails at a company. */
+    "aisa.find_trade_company_contacts": {
+      input: {
+        /**
+         * Company ID returned by a trade company lookup or search.
+         * @minLength 1
+         * @maxLength 40
+         * @pattern ^[A-Za-z0-9_-]{1,40}$
+         */
+        companyId: string;
+        /**
+         * Departments to include.
+         * @minItems 1
+         * @maxItems 11
+         */
+        department?: Array<"purchasing" | "sales" | "management" | "operations" | "marketing" | "finance" | "engineering" | "quality" | "it" | "hr" | "legal">;
+        /**
+         * Company website domain to use for contact discovery.
+         * @minLength 3
+         * @maxLength 253
+         */
+        domain?: string;
+        /**
+         * Maximum number of results to return.
+         * @minimum 1
+         * @maximum 25
+         * @default 5
+         */
+        limit?: number;
+        /**
+         * Minimum email quality; verified by default, risky also includes lower-confidence addresses.
+         * @default "verified"
+         */
+        minEmailStatus?: "risky" | "verified";
+        /**
+         * Contact seniority levels to include.
+         * @minItems 1
+         * @maxItems 6
+         */
+        seniority?: Array<"owner" | "c_level" | "executive" | "manager" | "senior" | "staff">;
+      };
+      output: {
+        /** The best people to approach first. */
+        data?: Array<Record<string, unknown>>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood, with the website that was searched and how the contacts were found. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
+    /** Find Harmonized System (HS) product codes. */
+    "aisa.find_trade_hs_codes": {
+      input: {
+        /**
+         * Requested upstream response fields.
+         * @minItems 1
+         * @maxItems 5
+         */
+        fields?: Array<string>;
+        /**
+         * Maximum number of results to return.
+         * @minimum 1
+         * @maximum 50
+         * @default 10
+         */
+        limit?: number;
+        /**
+         * Search text: a company name or domain for company lookup, or product keywords for HS codes.
+         * @minLength 1
+         * @maxLength 100
+         */
+        q: string;
+      };
+      output: {
+        /** The best matches first. */
+        data?: Array<{
+          /** HS code with 2, 4 or 6 digits. Use a length supported by the next Trade action. */
+          code?: string;
+          [key: string]: unknown;
+        }>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
+    /** Find active importers or exporters with verified contacts. */
+    "aisa.find_trade_leads": {
+      input: (Record<string, unknown>);
+      output: {
+        /** The leads, in the order of the ranked list. */
+        data?: Array<Record<string, unknown>>;
+        /** Whether the ranked list goes on after the last company looked at. */
+        has_more?: boolean;
+        /** Pass it as `cursor` to go on after the last company that was looked at. */
+        next_cursor?: string | null;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood, with the default dates filled in. `scanned` says how many companies were looked at for this page, `passed_over` why the ones without a lead gave none, and `data_through` how recent the records are. */
+        query?: Record<string, unknown>;
+        /** How many companies the ranked list has in all. */
+        total?: number;
         [key: string]: unknown;
       };
     };
@@ -8119,6 +9583,378 @@ declare module "@oomol-lab/connector" {
         taxId?: string;
         /** Timestamp of the last update of this record at the revenue service (ISO 8601). */
         updated?: string;
+        [key: string]: unknown;
+      };
+    };
+    /** List allowlisted consumers. Business Agent. Consumers the agent answers while `ai_audience` is ALLOWLISTED_ONLY. */
+    "aisa.get_business_agent_allowlist": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream entries result. */
+        entries?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get usage budgets. Business Agent. Caps over rolling windows for the Business Manager that owns the number. An empty list means unlimited. */
+    "aisa.get_business_agent_budget": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream budgets result. */
+        budgets?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a connector. Business Agent. */
+    "aisa.get_business_agent_connector": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get connector failure logs. Business Agent. Third-party failures over the last 7 days (window at most 7 days, default the last 24 hours). Each entry carries `failure_code_name` and `error_message`. */
+    "aisa.get_business_agent_connector_logs": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Unix seconds. */
+        startTime?: number;
+        /** Unix seconds. */
+        endTime?: number;
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 1000
+         */
+        limit?: number;
+        /** toolId for this operation. */
+        toolId?: string;
+        /** Add success rate and latency percentiles. */
+        includeStats?: boolean;
+        /** Aggregate failure patterns instead of entries. */
+        summaryOnly?: boolean;
+        /**
+         * topN for this operation.
+         * @minimum 1
+         * @maximum 50
+         */
+        topN?: number;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Array<unknown>;
+        /** Upstream stats result. */
+        stats?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a connector tool. Business Agent. */
+    "aisa.get_business_agent_connector_tool": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /** toolId for this operation. */
+        toolId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Read evaluation data. Business Agent. Without query parameters, lists the evaluation scenarios (`eval_cases`). With `jobId`,
+polls a run started with POST. With `summaryIds`, returns the aggregated insight reports. With `evalIds`, returns per-conversation evaluation details. One of the three at a time. */
+    "aisa.get_business_agent_evaluations": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** jobId for this operation. */
+        jobId?: string;
+        /** Comma-separated summary ids. */
+        summaryIds?: string;
+        /** Comma-separated evaluation ids. */
+        evalIds?: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a business event status. Business Agent. */
+    "aisa.get_business_agent_event": {
+      input: {
+        /** eventId for this operation. */
+        eventId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream created_at result. */
+        created_at?: string;
+        /** Upstream error_message result. */
+        error_message?: string;
+        /** Upstream event_type result. */
+        event_type?: string;
+        /** Upstream skipped_reason result. */
+        skipped_reason?: string;
+        /** Upstream status result. */
+        status?: string;
+        /** Upstream updated_at result. */
+        updated_at?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a FAQ. Business Agent. */
+    "aisa.get_business_agent_faq": {
+      input: {
+        /** faqId for this operation. */
+        faqId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a knowledge file. Business Agent. */
+    "aisa.get_business_agent_file": {
+      input: {
+        /** fileId for this operation. */
+        fileId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream file_name result. */
+        file_name?: string;
+        /** Upstream id result. */
+        id?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get business information. Business Agent. Payment methods, return policy, how to buy, shipping, description and contact details the agent answers from. Empty values until configured. */
+    "aisa.get_business_agent_information": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream business_description result. */
+        business_description?: string;
+        /** Upstream contact_info result. */
+        contact_info?: Record<string, unknown> | null;
+        /** Upstream delivery_and_shipping result. */
+        delivery_and_shipping?: string;
+        /** Upstream payment_method result. */
+        payment_method?: string;
+        /** Upstream purchase_info result. */
+        purchase_info?: string;
+        /** Upstream return_policy result. */
+        return_policy?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List agent settings. Business Agent. Settings of every agent configured on the number (normally one). Pass `agentId` to read one. */
+    "aisa.get_business_agent_settings": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** agentId for this operation. */
+        agentId?: string;
+      };
+      output: {
+        /** Upstream settings result. */
+        settings?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get agent setup status. Business Agent. One read that says where the merchant is with the Meta Business Agent. It reports:
+
+- whether the number is eligible
+- whether the Meta Business Agent terms are accepted
+- whether an agent exists
+- whether it is on
+- its settings
+
+### Pending steps
+
+- `unverifiedSteps` lists what Meta exposes no state for (the payment method in Billing Hub).
+
+Never fails for those pre-setup states; it reports them as flags. */
+    "aisa.get_business_agent_setup": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream agentId result. */
+        agentId?: string | null;
+        /** Whether the number can run the agent; null when the terms are not accepted yet (Meta refuses the check). */
+        eligible?: boolean | null;
+        /** The agent answers live conversations. */
+        enabled?: boolean;
+        /** Upstream manualSteps result. */
+        manualSteps?: Array<unknown>;
+        /** An agent exists on the number (onboard was called). */
+        onboarded?: boolean;
+        /** Upstream settings result. */
+        settings?: unknown;
+        /** False when Meta rejects calls because the merchant has not accepted the terms in WhatsApp Manager. */
+        termsAccepted?: boolean;
+        /** Steps Meta keeps outside the API and exposes no state for, listed once an agent exists. */
+        unverifiedSteps?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a skill. Business Agent. */
+    "aisa.get_business_agent_skill": {
+      input: {
+        /** skillId for this operation. */
+        skillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a UI skill. Business Agent. */
+    "aisa.get_business_agent_ui_skill": {
+      input: {
+        /** uiSkillId for this operation. */
+        uiSkillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a crawled website. Business Agent. */
+    "aisa.get_business_agent_website": {
+      input: {
+        /** websiteId for this operation. */
+        websiteId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -25273,6 +27109,109 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Read current upstream metadata and status for an owned Messaging account. */
+    "aisa.get_messaging_account": {
+      input: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Platform account metadata with private profile identifiers omitted. */
+        account: Record<string, unknown>;
+      };
+    };
+    /** Read an owned Messaging authorization or connection state. */
+    "aisa.get_messaging_connection": {
+      input: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /**
+         * The opaque OOMOL connection ID returned by a connect or list action.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The upstream platform identifier. */
+        platform: string;
+        /** Connection state: starting, pending, active, failed, disconnecting, disconnected, superseded, or reconciliation_required. */
+        status: string;
+        /** The connected account display name, when available. */
+        accountLabel: string | null;
+        /**
+         * The authorization deadline. An active connection does not expire at this time.
+         * @format date-time
+         */
+        expiresAt: string;
+        /** Open this private URL to authorize the account. Null when no authorization is pending. */
+        authorizationUrl: string | null;
+        /** A connection error code, when available. */
+        errorCode: string | null;
+      };
+    };
+    /** Get an email message. Email. */
+    "aisa.get_messaging_email_message": {
+      input: {
+        /** messageId for this operation. */
+        messageId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Include the raw internet headers under `headers`.
+         * @default false
+         */
+        includeHeaders?: boolean;
+        /**
+         * Include the MIME source under `raw`.
+         * @default false
+         */
+        raw?: boolean;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get an email thread with its messages. Email. */
+    "aisa.get_messaging_email_thread": {
+      input: {
+        /** threadId for this operation. */
+        threadId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: unknown;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Get Moz authority, spam, and link metrics for URLs or domains, with optional daily or monthly metric history. */
     "aisa.get_moz_url_metrics": {
       input: {
@@ -31053,6 +32992,99 @@ declare module "@oomol-lab/connector" {
       };
       output: unknown;
     };
+    /** Get a company's trade profile and overview. */
+    "aisa.get_trade_company": {
+      input: {
+        /**
+         * Company ID returned by a trade company lookup or search.
+         * @minLength 1
+         * @maxLength 40
+         * @pattern ^[A-Za-z0-9_-]{1,40}$
+         */
+        companyId: string;
+      };
+      output: {
+        /** Company trade profile and overview. */
+        data?: Record<string, unknown>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
+    /** Check country customs and trade statistics coverage. */
+    "aisa.get_trade_coverage": {
+      input: {
+        /**
+         * Country name or code, such as US.
+         * @minLength 1
+         * @maxLength 80
+         */
+        country?: string;
+      };
+      output: {
+        /** One entry for each country. */
+        data?: Array<Record<string, unknown>>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
+    /** Brief product import demand, search interest, and market sizing across countries. */
+    "aisa.get_trade_market_brief": {
+      input: {
+        /**
+         * Countries to compare, at most ten.
+         * @minItems 1
+         * @maxItems 10
+         */
+        countries: Array<string>;
+        /**
+         * HS product code; 6–10 digits for shipment and company searches, 2–10 for statistics.
+         * @minLength 6
+         * @maxLength 10
+         * @pattern ^[0-9]{6,10}$
+         */
+        hsCode?: string;
+        /**
+         * Optional product query for marketplace research.
+         * @minLength 2
+         * @maxLength 100
+         */
+        marketplaceQuery?: string;
+        /**
+         * Product description to search.
+         * @minLength 2
+         * @maxLength 80
+         */
+        product: string;
+        /**
+         * Market research sections to include.
+         * @minItems 1
+         * @maxItems 5
+         * @default ["official","search","marketplace"]
+         */
+        sections?: Array<"estimates" | "marketplace" | "official" | "search" | "shipments">;
+        /**
+         * Search-interest terms to compare.
+         * @minItems 1
+         * @maxItems 30
+         */
+        terms?: Array<string>;
+      };
+      output: {
+        /** The brief, one entry for each country. */
+        data?: Record<string, unknown>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
     /** Get coins, NFTs, and categories currently trending on CoinGecko. */
     "aisa.get_trending_crypto": {
       input: {
@@ -32413,6 +34445,706 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       }>;
     };
+    /** List account notifications. WhatsApp. Returns Meta-originated events recorded for a WhatsApp account, newest first:
+
+- template review outcomes (approved, rejected, paused, category changes)
+- WABA status changes (restricted, disabled, reinstated, disconnected)
+
+Events are captured from Meta webhooks as they happen. The feed starts at the account's first recorded event and is not backfilled.
+
+Complements the push events `whatsapp.template.status_updated` and `account.disconnected` with a pollable history. */
+    "aisa.get_whatsapp_account_event": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Maximum events to return
+         * @minimum 1
+         * @maximum 200
+         * @default 50
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream events result. */
+        events?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List blocked users. WhatsApp. List the WhatsApp users blocked on this number. Cursor-paginated; pass
+`nextCursor` back as `after` to fetch the next page. The blocklist holds
+up to 64,000 users. */
+    "aisa.get_whatsapp_block_users": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Page size.
+         * @minimum 1
+         * @maximum 100
+         */
+        limit?: number;
+        /** Cursor from a previous response's `nextCursor`. */
+        after?: string;
+      };
+      output: {
+        /** Upstream blockedUsers result. */
+        blockedUsers?: Array<unknown>;
+        /** Pass as `after` to fetch the next page. Null when there are no more pages. */
+        nextCursor?: string | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Check if a user is blocked. WhatsApp. Definitive blocked-state lookup for a single contact. Constant-time regardless
+of blocklist size. */
+    "aisa.get_whatsapp_block_users_status": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Consumer wa_id or E.164 phone (leading + optional) */
+        user: string;
+      };
+      output: {
+        /** Upstream blocked result. */
+        blocked?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get business profile. WhatsApp. Retrieve the WhatsApp Business profile for the account (about, address, description, email, websites, etc.). */
+    "aisa.get_whatsapp_business_profile": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream businessProfile result. */
+        businessProfile?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get display name status. WhatsApp. Fetch the current display name and its Meta review status for a WhatsApp Business account. Display name changes require Meta approval and can take 1-3 business days. */
+    "aisa.get_whatsapp_business_profile_display_name": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream displayName result. */
+        displayName?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get business username. WhatsApp. Fetch the current WhatsApp Business username and its approval status. Username status can be `approved` (active), `reserved` (pending activation), or `none` (no username set). If Meta has not granted username management for the WhatsApp Business Account, the API returns the
+standard error envelope with code `insufficient_permissions`. */
+    "aisa.get_whatsapp_business_profile_username": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Approval state of the username */
+        status?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** The current username, or null if none is set */
+        username?: string | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get username suggestions. WhatsApp. Retrieve a list of available WhatsApp Business username suggestions based on the account's
+business profile name. Use these to help users discover valid, unclaimed usernames. */
+    "aisa.get_whatsapp_business_profile_username_suggestions": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** List of available username suggestions */
+        suggestions?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List the catalogs linked to a WhatsApp number. WhatsApp. Lists the Meta Commerce catalogs connected to the number's WhatsApp Business Account.
+
+Pass `catalogConnectionId` (an owned OOMOL Ads connection UUID). The WhatsApp connection's own (embedded signup) token answers an empty list even when a catalog is linked; only a Meta login with catalog_management sees the link.
+
+It is also what customers browse in the WhatsApp app. */
+    "aisa.get_whatsapp_catalogs": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * An owned OOMOL Ads connection ID.
+         * @format uuid
+         */
+        catalogConnectionId?: string;
+      };
+      output: {
+        /** Upstream catalogs result. */
+        catalogs?: Array<unknown>;
+        /** Upstream wabaId result. */
+        wabaId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get a number's commerce settings. WhatsApp. Whether the linked catalog is shown on the business profile (`isCatalogVisible`) and whether customers can build a cart (`isCartEnabled`). */
+    "aisa.get_whatsapp_commerce_settings": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * An owned OOMOL Ads connection ID.
+         * @format uuid
+         */
+        catalogConnectionId?: string;
+      };
+      output: {
+        /** Upstream settings result. */
+        settings?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get ice breakers and commands. WhatsApp. Read the number's conversational automation (Meta's `conversational_automation`): ice breaker prompts, slash commands and the welcome-message flag. A number with none set returns the empty configuration. */
+    "aisa.get_whatsapp_conversational_automation": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get CTWA conversions dataset. WhatsApp. Returns the Meta Click-to-WhatsApp conversions dataset currently linked
+to the WhatsApp account, if one has been provisioned. Reads only from
+the stored `metadata.metaCapiDatasetId`, never hits Meta, never
+creates a dataset. Use this to detect whether `POST /apis/v1/social/messaging/whatsapp/conversions`
+is configured for an account. */
+    "aisa.get_whatsapp_conversion_dataset": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Meta dataset ID linked to the WABA, or null if not provisioned yet */
+        datasetId?: string | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List conversion events. WhatsApp. Returns the most recent conversion events sent through `POST /apis/v1/social/messaging/whatsapp/conversions` for the given WhatsApp account.
+
+It is sourced from delivery logs (Axiom `late` dataset), so the visible window is bounded by log retention (about 30 days). Useful for rendering a "recent activity" panel on the conversions setup tab without standing up a parallel persistence layer.
+
+### Per-event payload
+
+It mirrors the structured log we write on every successful send:
+
+- `eventName`
+- `conversationId`
+- `eventsReceived`
+- `eventsFailed`
+- `traceId`
+- `durationMs`
+- the wall-clock `timestamp` */
+    "aisa.get_whatsapp_conversions": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Max events to return (1-200, default 50).
+         * @minimum 1
+         * @maximum 200
+         * @default 50
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream events result. */
+        events?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get flow. WhatsApp flows. Get details for a specific flow, including status, categories, validation errors, and preview URL. */
+    "aisa.get_whatsapp_flow": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Comma-separated fields to return (default: id,name,status,categories,validation_errors,json_version,preview,data_api_version,endpoint_uri) */
+        fields?: string;
+      };
+      output: {
+        /** Upstream flow result. */
+        flow?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get flow preview URL. WhatsApp flows. Get Meta's public web-preview URL for a flow (drafts included), embeddable as an
+interactive iframe. The link is reused across calls (valid ~30 days); pass
+invalidate=true to mint a fresh one (the previous link stops working). */
+    "aisa.get_whatsapp_flow_preview": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Mint a fresh preview link (default false) */
+        invalidate?: boolean;
+      };
+      output: {
+        /** Upstream expires_at result. */
+        expires_at?: string | null;
+        /** Upstream preview_url result. */
+        preview_url?: string | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List flow responses. WhatsApp flows. List the responses customers submitted when completing a flow (parsed from the nfm_reply messages received via webhook), newest first.
+
+Scope to a single flow with `flowId`.
+
+Responses sent with a custom integrator-supplied flow_token are not attributed to a flow. */
+    "aisa.get_whatsapp_flow_responses": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Scope to responses for this flow */
+        flowId?: string;
+        /**
+         * Max responses to return
+         * @maximum 200
+         * @default 50
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream responses result. */
+        responses?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get Flows encryption key status. WhatsApp flows. Read the RSA business public key registered on the phone number for WhatsApp Flows endpoint encryption. Only one key is active per phone number at a time.
+
+### Why the key matters
+
+- Flows that use flow_action: data_exchange (an endpoint-backed flow) stop working at runtime until the endpoint serves the matching private key. - Meta rejects publish with error code 139002 ("Missing Flows Signed Public Key") when no key is registered.
+
+### Reading the status
+
+`registered` reflects whether a key is present, never `signatureStatus` alone. */
+    "aisa.get_whatsapp_flows_encryption_key": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** The registered RSA public key in PEM format, or null when none is registered. */
+        publicKey?: string | null;
+        /** Whether a key is currently registered. Derived from publicKey, not signatureStatus. */
+        registered?: boolean;
+        /** VALID (key matches Meta's records) or MISMATCH (no key registered, or the key does not match); null when unknown. */
+        signatureStatus?: string | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get flow JSON asset. WhatsApp flows. Get the flow JSON asset metadata, including a temporary download URL for the Flow JSON file. */
+    "aisa.get_whatsapp_flows_json": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream assets result. */
+        assets?: Array<unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List flow versions. WhatsApp flows. Each entry is enriched with the version's
+live name and status from Meta. A flow with no lineage returns only itself as version 1. */
+    "aisa.get_whatsapp_flows_versions": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream versions result. */
+        versions?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get group info. WhatsApp. Retrieve metadata about a WhatsApp group including subject, description,
+participants, and settings.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number. */
+    "aisa.get_whatsapp_group": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream group result. */
+        group?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List join requests. WhatsApp. List pending join requests for a WhatsApp group (only for groups with approval_required mode).
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number. */
+    "aisa.get_whatsapp_groups_join_requests": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream joinRequests result. */
+        joinRequests?: Array<unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get number status. WhatsApp. Live snapshot of a connected number straight from Meta.
+
+### Phone-number node
+
+- display number
+- display name + approval
+- quality rating
+- messaging-limit tier
+- throughput
+- official-business badge
+- connection status
+- health_status
+
+### Owning WhatsApp Business Account
+
+- name
+- business verification
+- timezone
+- health_status
+
+### Why live
+
+It is fetched live because Meta updates quality/tier/name/health over time. The call also refreshes the cached values shown on the connection card. */
+    "aisa.get_whatsapp_number_info": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream phone result. */
+        phone?: Record<string, unknown>;
+        /** Upstream waba result. */
+        waba?: Record<string, unknown> | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get pricing analytics. WhatsApp. Message volume and approximate cost for one connected WhatsApp number. Read live from Meta's `pricing_analytics` on the WhatsApp Business Account and scoped to that account's phone number.
+
+Meta's figures are approximate and can lag; Meta bills from its own invoice.
+
+Meta limits how far back and how fine the data goes (for example HALF_HOUR only over short ranges), and answers out-of-range requests with an error. */
+    "aisa.get_whatsapp_pricing_analytics": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Range start, ISO 8601 date-time with timezone.
+         * @format date-time
+         */
+        start: string;
+        /**
+         * Range end, ISO 8601 date-time with timezone. Must be after start.
+         * @format date-time
+         */
+        end: string;
+        /**
+         * Size of each data point. Use DAILY for short or month-to-date ranges.
+         *
+         * Meta refuses MONTHLY when the range is too short for a monthly bucket (for example a range that starts at the beginning of the current month and ends today). That is a 400 with `param: granularity` and Meta's reason in `error`.
+         */
+        granularity: "HALF_HOUR" | "DAILY" | "MONTHLY";
+        /** Comma-separated breakdowns: COUNTRY, PHONE, PRICING_CATEGORY, PRICING_TYPE, TIER. Without it each data point is a total for the interval. */
+        dimensions?: string;
+        /** Comma-separated: COST, VOLUME. Defaults to both. */
+        metricTypes?: string;
+        /** Comma-separated filter: REGULAR, FREE_CUSTOMER_SERVICE, FREE_ENTRY_POINT. */
+        pricingTypes?: string;
+        /** Comma-separated filter of Meta pricing categories, for example MARKETING, MARKETING_LITE, UTILITY, AUTHENTICATION, AUTHENTICATION_INTERNATIONAL, SERVICE, REFERRAL_CONVERSION. */
+        pricingCategories?: string;
+        /** Comma-separated ISO 3166-1 alpha-2 country codes to filter on. */
+        countryCodes?: string;
+      };
+      output: {
+        /** Upstream dataPoints result. */
+        dataPoints?: Array<unknown>;
+        /** Upstream end result. */
+        end?: string;
+        /** Upstream granularity result. */
+        granularity?: string;
+        /** The number the data is scoped to, digits only. */
+        phoneNumber?: string;
+        /** Upstream start result. */
+        start?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Look up a library template. WhatsApp templates. Look up a single pre-approved Template Library template by its exact name, to introspect its structure before importing it.
+
+Most importantly, it returns the template's `buttons`. A library template with `URL` / `PHONE_NUMBER` buttons must be created with a matching `library_template_button_inputs` array (see Create Template), or Meta rejects it. Use this to discover which inputs to collect. */
+    "aisa.get_whatsapp_template_library": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Exact library template name */
+        name: string;
+        /** Desired language variant (e.g. es, en_US). If the template is not offered in it, the first available variant is returned and named in the response language field. */
+        language?: string;
+      };
+      output: {
+        /** Upstream template result. */
+        template?: Record<string, unknown> | null;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get template. WhatsApp. Retrieve one message template variant by name.
+
+Meta stores one template per **name + language**, so a name identifies a family of variants, each with its own Meta id. Pass `language` to address one variant.
+
+### How the variant is resolved
+
+- Without `language`, a name with a single variant resolves to that variant. - Without `language`, a name with several returns `409 ambiguous_template` with `details.languages`. - A bare language (`es`) matches a single regional variant (`es_ES`). If the family has several regional variants for it, that is also a 409. */
+    "aisa.get_whatsapp_templates_by_name": {
+      input: {
+        /** Template name (the family). */
+        templateName: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Language code of the variant (e.g. en_US, es, pt_BR). Required when the family has several languages. */
+        language?: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream template result. */
+        template?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Get template by id. WhatsApp. Retrieve one template variant by its Meta id, the id every variant of a family has on its own
+and the one the `whatsapp.template.status_updated` webhook carries. */
+    "aisa.get_whatsapp_templates_id_by_id": {
+      input: {
+        /** Meta template id (numeric). */
+        templateId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream template result. */
+        template?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Get YouTube channel details by channel ID, handle, or URL. */
     "aisa.get_youtube_channel_details": {
       input: {
@@ -32543,6 +35275,42 @@ declare module "@oomol-lab/connector" {
         type?: "all" | "about_this_image" | "products" | "exact_matches" | "visual_matches";
       };
       output: Record<string, unknown>;
+    };
+    /** Link a catalog to a WhatsApp number. WhatsApp. Connects a Meta Commerce catalog (owned by the same business portfolio as the WhatsApp Business Account) to the number's WABA. The WhatsApp connection's own token cannot do this, so pass `catalogConnectionId` (an owned OOMOL Ads connection UUID) for a Meta Ads connection whose Meta login carries catalog_management.
+
+A write: needs messaging:write and is audited. */
+    "aisa.link_whatsapp_catalog": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * An owned OOMOL Ads connection ID.
+         * @format uuid
+         */
+        catalogConnectionId?: string;
+        /** Meta catalog ID */
+        catalogId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream catalogs result. */
+        catalogs?: Array<unknown>;
+        /** Upstream wabaId result. */
+        wabaId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
     };
     /** List Active Tropical Storms through AccuWeather, preserving upstream metadata. */
     "aisa.list_accuweather_active_tropical_storms": {
@@ -33438,6 +36206,153 @@ declare module "@oomol-lab/connector" {
         pages?: number;
         /** Total acquisitions. */
         totalResults?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List connector tools. Business Agent. */
+    "aisa.list_business_agent_connector_tools": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream tools result. */
+        tools?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List connectors. Business Agent. External APIs the agent may call. `connection_status` says whether Meta can currently reach each one. */
+    "aisa.list_business_agent_connectors": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream connectors result. */
+        connectors?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List FAQs. Business Agent. */
+    "aisa.list_business_agent_faqs": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream faqs result. */
+        faqs?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List knowledge files. Business Agent. */
+    "aisa.list_business_agent_files": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream files result. */
+        files?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List skills. Business Agent. */
+    "aisa.list_business_agent_skills": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream skills result. */
+        skills?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List UI skills. Business Agent. Cursor paged; follow `paging.cursors.after` until `paging.next` is absent. */
+    "aisa.list_business_agent_ui_skills": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** before for this operation. */
+        before?: string;
+        /** after for this operation. */
+        after?: string;
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 100
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream paging result. */
+        paging?: Record<string, unknown>;
+        /** Upstream uiSkills result. */
+        uiSkills?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List crawled websites. Business Agent. */
+    "aisa.list_business_agent_websites": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream websites result. */
+        websites?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -36526,6 +39441,219 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** List Messaging connections belonging to the current team or project user. */
+    "aisa.list_messaging_connections": {
+      input: {
+        /**
+         * Next cursor returned by the previous connection page.
+         * @format uuid
+         */
+        cursor?: string;
+        /**
+         * Maximum number of connections to return.
+         * @minimum 1
+         * @maximum 100
+         * @default 20
+         */
+        limit?: number;
+      };
+      output: {
+        /** Connections in this page. */
+        connections: Array<{
+          /**
+           * The opaque OOMOL connection ID returned by a connect or list action.
+           * @format uuid
+           */
+          connectionId: string;
+          /** The upstream platform identifier. */
+          platform: string;
+          /** Connection state: starting, pending, active, failed, disconnecting, disconnected, superseded, or reconciliation_required. */
+          status: string;
+          /** The connected account display name, when available. */
+          accountLabel: string | null;
+          /**
+           * The authorization deadline. An active connection does not expire at this time.
+           * @format date-time
+           */
+          expiresAt: string;
+          /** Open this private URL to authorize the account. Null when no authorization is pending. */
+          authorizationUrl: string | null;
+          /** A connection error code, when available. */
+          errorCode: string | null;
+        }>;
+        /** Cursor for the next connection page. */
+        nextCursor: string | null;
+      };
+    };
+    /** List mailbox folders. Email. On Google, folders are Gmail labels (system labels carry `wellKnown`; `unreadCount` and `totalCount` are present only where Gmail reports them). There is no archive folder on Google; archived mail is listed with `folder=archive`. */
+    "aisa.list_messaging_email_folders": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List email messages. Email. Same filters and envelope as `GET /apis/v1/social/messaging/email/threads`, one row per message. Bodies are omitted; fetch a message to read `text` and `html`.
+
+### On Google
+
+- List rows also omit `attachments` (Gmail's metadata pages carry headers only); `hasAttachment=true` still filters server-side. - `sortOrder=asc` reverses the fetched page. - `archive` means mail without the inbox, trash or spam labels. */
+    "aisa.list_messaging_email_messages": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** folder for this operation. */
+        folder?: string;
+        /** unread for this operation. */
+        unread?: boolean;
+        /** starred for this operation. */
+        starred?: boolean;
+        /** hasAttachment for this operation. */
+        hasAttachment?: boolean;
+        /** subject for this operation. */
+        subject?: string;
+        /** from for this operation. */
+        from?: string;
+        /** to for this operation. */
+        to?: string;
+        /** cc for this operation. */
+        cc?: string;
+        /** bcc for this operation. */
+        bcc?: string;
+        /** anyEmail for this operation. */
+        anyEmail?: string;
+        /**
+         * after for this operation.
+         * @format date-time
+         */
+        after?: string;
+        /**
+         * before for this operation.
+         * @format date-time
+         */
+        before?: string;
+        /**
+         * searchQueryNative for this operation.
+         * @maxLength 500
+         */
+        searchQueryNative?: string;
+        /**
+         * sortOrder for this operation.
+         * @default "desc"
+         */
+        sortOrder?: "asc" | "desc";
+        /** cursor for this operation. */
+        cursor?: string;
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 200
+         * @default 50
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Array<unknown>;
+        /** Upstream meta result. */
+        meta?: Record<string, unknown>;
+        /** Upstream pagination result. */
+        pagination?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List email threads. Email. Threads of a connected Google or Microsoft mailbox, newest first. Every filter that the provider cannot apply server-side is applied to the fetched page instead and named in `meta.filteredClientSide`, so a filtered page can hold fewer than `limit` items while `pagination.hasMore` stays true.
+
+On Google, folders are Gmail labels: `folder` takes a well-known name or a label id, `archive` means mail carrying none of the inbox, trash or spam labels, and `sortOrder=asc` reverses the fetched page (Gmail lists newest first only). */
+    "aisa.list_messaging_email_threads": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Well-known folder (`inbox`, `sent`, `drafts`, `trash`, `spam`, `archive`) or a provider folder id from `GET /apis/v1/social/messaging/email/folders`. Default inbox. */
+        folder?: string;
+        /** unread for this operation. */
+        unread?: boolean;
+        /** starred for this operation. */
+        starred?: boolean;
+        /** hasAttachment for this operation. */
+        hasAttachment?: boolean;
+        /** Substring match on the subject. */
+        subject?: string;
+        /** Sender address. */
+        from?: string;
+        /** A recipient address. */
+        to?: string;
+        /** cc for this operation. */
+        cc?: string;
+        /** Applied client-side on Microsoft. */
+        bcc?: string;
+        /** Matches from, to, cc or bcc. Applied client-side on Microsoft. */
+        anyEmail?: string;
+        /**
+         * after for this operation.
+         * @format date-time
+         */
+        after?: string;
+        /**
+         * before for this operation.
+         * @format date-time
+         */
+        before?: string;
+        /**
+         * The provider's own search syntax (Gmail search operators, Microsoft KQL). On Microsoft it cannot be combined with other filters or server-side ordering; those are applied to the page.
+         * @maxLength 500
+         */
+        searchQueryNative?: string;
+        /**
+         * sortOrder for this operation.
+         * @default "desc"
+         */
+        sortOrder?: "asc" | "desc";
+        /** cursor for this operation. */
+        cursor?: string;
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 200
+         * @default 50
+         */
+        limit?: number;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Array<unknown>;
+        /** Upstream meta result. */
+        meta?: Record<string, unknown>;
+        /** Upstream pagination result. */
+        pagination?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Audit backlink anchor texts for a URL, subdomain, or root domain with cursor pagination. */
     "aisa.list_moz_anchor_texts": {
       input: {
@@ -37937,6 +41065,172 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** List a company's suppliers or buyers. */
+    "aisa.list_trade_company_partners": {
+      input: {
+        /**
+         * Company ID returned by a trade company lookup or search.
+         * @minLength 1
+         * @maxLength 40
+         * @pattern ^[A-Za-z0-9_-]{1,40}$
+         */
+        companyId: string;
+        /**
+         * Opaque next_cursor from the previous response; keep the other search filters unchanged.
+         * @minLength 1
+         * @maxLength 200
+         */
+        cursor?: string;
+        /**
+         * HS product code; 6–10 digits for shipment and company searches, 2–10 for statistics.
+         * @minLength 6
+         * @maxLength 10
+         * @pattern ^[0-9]{6,10}$
+         */
+        hsCode?: string;
+        /**
+         * Maximum number of results to return.
+         * @minimum 1
+         * @maximum 100
+         * @default 10
+         */
+        limit?: number;
+        /**
+         * Company trade role; for partners choose supplier or buyer.
+         * @default "supplier"
+         */
+        role?: "buyer" | "supplier";
+        /**
+         * Start date, YYYY-MM-DD.
+         * @minLength 10
+         * @maxLength 10
+         * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+         */
+        since?: string;
+        /**
+         * Order of the returned records.
+         * @default "shipments"
+         */
+        sort?: "recorded_value" | "shipments";
+        /**
+         * End date, YYYY-MM-DD.
+         * @minLength 10
+         * @maxLength 10
+         * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+         */
+        until?: string;
+      };
+      output: {
+        /** The results of this page. */
+        data?: Array<Record<string, unknown>>;
+        /** Whether more results follow this page. */
+        has_more?: boolean;
+        /** Pass it as `cursor` to get the next page. Null on the last page. */
+        next_cursor?: string | null;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. `data_through` says how recent the records behind the answer are. */
+        query?: Record<string, unknown>;
+        /** How many results match in all. Use it to decide between paging on and narrowing the query. */
+        total?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List a company's historical customs shipments. */
+    "aisa.list_trade_company_shipments": {
+      input: {
+        /**
+         * Company ID returned by a trade company lookup or search.
+         * @minLength 1
+         * @maxLength 40
+         * @pattern ^[A-Za-z0-9_-]{1,40}$
+         */
+        companyId: string;
+        /**
+         * Opaque next_cursor from the previous response; keep the other search filters unchanged.
+         * @minLength 1
+         * @maxLength 200
+         */
+        cursor?: string;
+        /**
+         * Exporting country name or code.
+         * @minLength 2
+         * @maxLength 80
+         */
+        exporterCountry?: string;
+        /**
+         * Requested upstream response fields.
+         * @minItems 1
+         * @maxItems 40
+         */
+        fields?: Array<string>;
+        /**
+         * HS product code; 6–10 digits for shipment and company searches, 2–10 for statistics.
+         * @minLength 6
+         * @maxLength 10
+         * @pattern ^[0-9]{6,10}$
+         */
+        hsCode?: string;
+        /**
+         * Importing country name or code.
+         * @minLength 2
+         * @maxLength 80
+         */
+        importerCountry?: string;
+        /**
+         * Maximum number of results to return.
+         * @minimum 1
+         * @maximum 100
+         * @default 10
+         */
+        limit?: number;
+        /**
+         * Product description to search.
+         * @minLength 2
+         * @maxLength 100
+         */
+        product?: string;
+        /**
+         * Company trade role; for partners choose supplier or buyer.
+         * @default "importer"
+         */
+        role?: "exporter" | "importer";
+        /**
+         * Start date, YYYY-MM-DD.
+         * @minLength 10
+         * @maxLength 10
+         * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+         */
+        since?: string;
+        /**
+         * Order of the returned records.
+         * @default "date_desc"
+         */
+        sort?: "date_asc" | "date_desc";
+        /**
+         * End date, YYYY-MM-DD.
+         * @minLength 10
+         * @maxLength 10
+         * @pattern ^[0-9]{4}-[0-9]{2}-[0-9]{2}$
+         */
+        until?: string;
+      };
+      output: {
+        /** The results of this page. */
+        data?: Array<Record<string, unknown>>;
+        /** Whether more results follow this page. */
+        has_more?: boolean;
+        /** Pass it as `cursor` to get the next page. Null on the last page. */
+        next_cursor?: string | null;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. `data_through` says how recent the records behind the answer are. */
+        query?: Record<string, unknown>;
+        /** How many results match in all. Use it to decide between paging on and narrowing the query. */
+        total?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Discover Twelve Data ETF symbols by country and exchange before requesting fund or market data. The current AISA route only returns JSON; additional supplier metadata is preserved. */
     "aisa.list_twelvedata_etfs": {
       input: {
@@ -38046,6 +41340,165 @@ declare module "@oomol-lab/connector" {
         }>;
         /** Supplier raw CSV text when present. */
         raw_csv?: string;
+        [key: string]: unknown;
+      };
+    };
+    /** List WhatsApp conversations. WhatsApp Inbox. List WhatsApp conversations. */
+    "aisa.list_whatsapp_conversations": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * updatedSince for this operation.
+         * @format date-time
+         */
+        updatedSince?: string;
+        /** sortOrder for this operation. */
+        sortOrder?: "asc" | "desc";
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 100
+         */
+        limit?: number;
+        /** cursor for this operation. */
+        cursor?: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Array<unknown>;
+        /** Upstream meta result. */
+        meta?: Record<string, unknown>;
+        /** Upstream pagination result. */
+        pagination?: Record<string, unknown>;
+        /** Upstream sync result. */
+        sync?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Read WhatsApp messages. WhatsApp Inbox. Read WhatsApp messages. */
+    "aisa.list_whatsapp_conversations_messages": {
+      input: {
+        /** conversationId for this operation. */
+        conversationId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * limit for this operation.
+         * @minimum 1
+         * @maximum 100
+         */
+        limit?: number;
+        /** cursor for this operation. */
+        cursor?: string;
+        /** sortOrder for this operation. */
+        sortOrder?: "asc" | "desc";
+      };
+      output: {
+        /** Upstream lastUpdated result. */
+        lastUpdated?: string;
+        /** Upstream messages result. */
+        messages?: Array<unknown>;
+        /** Upstream pagination result. */
+        pagination?: Record<string, unknown>;
+        /** Upstream sortOrderApplied result. */
+        sortOrderApplied?: string;
+        /** Upstream status result. */
+        status?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List flows. WhatsApp flows. List all WhatsApp Flows for the Business Account (WABA) associated with the given account. */
+    "aisa.list_whatsapp_flows": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+      };
+      output: {
+        /** Upstream flows result. */
+        flows?: Array<unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List active groups. WhatsApp. List active WhatsApp group chats for a business phone number. These are actual WhatsApp group conversations on the platform.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number. */
+    "aisa.list_whatsapp_groups": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Max groups to return
+         * @maximum 1024
+         * @default 25
+         */
+        limit?: number;
+        /** Pagination cursor */
+        after?: string;
+      };
+      output: {
+        /** Upstream groups result. */
+        groups?: Array<unknown>;
+        /** Upstream paging result. */
+        paging?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** List templates. WhatsApp. List message templates for the WhatsApp Business Account (WABA) associated with the given account. Templates are fetched directly from the WhatsApp Cloud API. One entry per **name + language**:
+a multi-language template appears once per language, each with its own Meta `id`. */
+    "aisa.list_whatsapp_templates": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Exact template name; returns every language variant of that family. */
+        name?: string;
+        /** Exact language code (e.g. en_US). */
+        language?: string;
+        /** status for this operation. */
+        status?: "APPROVED" | "REJECTED" | "PENDING" | "PAUSED" | "DISABLED" | "IN_APPEAL" | "PENDING_DELETION";
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream templates result. */
+        templates?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -38254,6 +41707,43 @@ declare module "@oomol-lab/connector" {
         timezone?: string | null;
         /** The bank's contact phone number, when available. */
         phone_number?: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** Look up a trade company by name or domain. */
+    "aisa.lookup_trade_company": {
+      input: {
+        /**
+         * Country name or code, such as US.
+         * @minLength 2
+         * @maxLength 80
+         */
+        country?: string;
+        /**
+         * Maximum number of results to return.
+         * @minimum 1
+         * @maximum 10
+         * @default 5
+         */
+        limit?: number;
+        /**
+         * Search text: a company name or domain for company lookup, or product keywords for HS codes.
+         * @minLength 2
+         * @maxLength 200
+         */
+        q: string;
+      };
+      output: {
+        /** The candidates, best match first. */
+        data?: Array<{
+          /** Company ID to pass as companyId to company detail and contact actions. */
+          id?: string;
+          [key: string]: unknown;
+        }>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. */
+        query?: Record<string, unknown>;
         [key: string]: unknown;
       };
     };
@@ -38689,6 +42179,37 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Publish flow. WhatsApp flows. Publish a DRAFT flow. This is irreversible. Once published, the flow and its JSON
+become immutable and the flow can be sent to users. To update a published flow,
+create a new flow (optionally cloning this one via cloneFlowId).
+
+A write: needs messaging:write and is audited. */
+    "aisa.publish_whatsapp_flow": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Run a live ChatGPT response query for GEO research through DataForSEO. */
     "aisa.query_dataforseo_chatgpt": {
       input: {
@@ -38953,6 +42474,19 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Query trade market statistics and monthly trends. */
+    "aisa.query_trade_statistics": {
+      input: (Record<string, unknown>);
+      output: {
+        /** The statistics, one part for each kind of number. */
+        data?: Record<string, unknown>;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. `data_through` says how recent the records behind the answer are. */
+        query?: Record<string, unknown>;
+        [key: string]: unknown;
+      };
+    };
     /** Estimate bridge fees, received amount, and completion time without submitting a transfer. */
     "aisa.quote_polymarket_bridge": {
       input: {
@@ -39021,6 +42555,333 @@ declare module "@oomol-lab/connector" {
         processing_time?: number;
         /** Supplier result message. */
         message?: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Refresh MCP connector tools. Business Agent. Re-discovers the tools of an MCP connector. A failed discovery keeps the previous tool set and reports an ERROR sync status inside a 200.
+
+A write: needs messaging:write and is audited. */
+    "aisa.refresh_business_agent_connector_tools": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Register a connected WhatsApp number on the Cloud API. WhatsApp. Re-runs Meta's Cloud API registration for a WhatsApp account that is already connected.
+
+Use it when the number has its own two-step verification PIN. The connect flows register with a default PIN, and Meta rejects that with error 133005.
+
+The number then fails every send with the misleading '(#200) You do not have the necessary permission to send messages' while the account still shows as connected.
+
+The PIN is used for this call only and is not stored.
+
+A write: needs messaging:write and is audited. */
+    "aisa.register_whatsapp_number": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * The 6-digit two-step verification PIN set on the number.
+         * @pattern ^\d{6}$
+         */
+        pin?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream phoneNumberId result. */
+        phoneNumberId?: string;
+        /** Upstream registered result. */
+        registered?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Reject join requests. WhatsApp. Reject pending join requests for a WhatsApp group.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.reject_whatsapp_group_join_requests": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Phone numbers to reject */
+        phoneNumbers: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Remove an allowlisted consumer. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.remove_business_agent_allowlisted_user": {
+      input: {
+        /** entryId for this operation. */
+        entryId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Remove participants. WhatsApp. Remove participants from a WhatsApp group.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.remove_whatsapp_group_participants": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Phone numbers to remove */
+        phoneNumbers: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Reply to an email. Email. Reply to an email.
+
+A write: needs messaging:write and is audited. */
+    "aisa.reply_messaging_email": {
+      input: {
+        /** messageId for this operation. */
+        messageId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * html for this operation.
+         * @minLength 1
+         */
+        html?: string;
+        /**
+         * text for this operation.
+         * @minLength 1
+         */
+        text?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Reply to a WhatsApp conversation. WhatsApp Inbox. Reply to a WhatsApp conversation.
+
+A write: needs messaging:write and is audited. */
+    "aisa.reply_whatsapp_conversation": {
+      input: {
+        /** conversationId for this operation. */
+        conversationId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * message for this operation.
+         * @minLength 1
+         */
+        message: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream warnings result. */
+        warnings?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Request display name change. WhatsApp. Submit a display name change request for the WhatsApp Business account. The new name must follow WhatsApp naming guidelines (3-512 characters, must represent your business). Changes require Meta review and approval, which typically takes 1-3 business days.
+
+A write: needs messaging:write and is audited. */
+    "aisa.request_whatsapp_display_name_change": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * New display name (must follow WhatsApp naming guidelines)
+         * @minLength 3
+         * @maxLength 512
+         */
+        displayName: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream displayName result. */
+        displayName?: Record<string, unknown>;
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Request a Meta re-verification code for a BYO WhatsApp number. WhatsApp. Requests a new OTP from Meta for a bring-your-own WhatsApp number (its own WABA, migrated off another BSP) that Meta demoted to re-verification.
+
+The code lands on the customer's own handset, so verifying it is necessarily self-service. Call `POST /apis/v1/social/messaging/whatsapp/verify-code` with the code once it arrives.
+
+Rate-limited to one request per 10 minutes per account, and Meta enforces its own cooldown on top of that.
+
+A write: needs messaging:write and is audited. */
+    "aisa.request_whatsapp_verification_code": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Meta locale code for the verification message, e.g. en_US.
+         * @default "en_US"
+         */
+        language?: string;
+        /**
+         * method for this operation.
+         * @default "SMS"
+         */
+        method?: "SMS" | "VOICE";
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream alreadyActive result. */
+        alreadyActive?: boolean;
+        /** Upstream method result. */
+        method?: string;
+        /** Upstream phoneNumberId result. */
+        phoneNumberId?: string;
+        /** Upstream requested result. */
+        requested?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -39369,6 +43230,41 @@ declare module "@oomol-lab/connector" {
       output: {
         /** Matching geocoded addresses and coordinates. */
         results?: Array<Record<string, unknown>>;
+        [key: string]: unknown;
+      };
+    };
+    /** Run a connector tool once. Business Agent. Executes the tool against the merchant API and returns the raw upstream result, to check a connector before the agent relies on it.
+
+A write: needs messaging:write and is audited. */
+    "aisa.run_business_agent_connector_tool": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /** toolId for this operation. */
+        toolId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** JSON string with the tool arguments. */
+        input: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream output result. */
+        output?: string;
+        /** Upstream status result. */
+        status?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -50815,6 +54711,50 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Search importing or exporting companies. */
+    "aisa.search_trade_companies": {
+      input: (Record<string, unknown>);
+      output: {
+        /** The results of this page. */
+        data?: Array<{
+          /** Company ID to pass as companyId to company detail and contact actions. */
+          id?: string;
+          /** Shipment record count, not market share. */
+          shipments?: number;
+          [key: string]: unknown;
+        }>;
+        /** Whether more results follow this page. */
+        has_more?: boolean;
+        /** Pass it as `cursor` to get the next page. Null on the last page. */
+        next_cursor?: string | null;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. `data_through` says how recent the records behind the answer are. */
+        query?: Record<string, unknown>;
+        /** How many results match in all. Use it to decide between paging on and narrowing the query. */
+        total?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Search customs shipment declarations and bills of lading. */
+    "aisa.search_trade_shipments": {
+      input: (Record<string, unknown>);
+      output: {
+        /** The results of this page. */
+        data?: Array<Record<string, unknown>>;
+        /** Whether more results follow this page. */
+        has_more?: boolean;
+        /** Pass it as `cursor` to get the next page. Null on the last page. */
+        next_cursor?: string | null;
+        /** A plain sentence when there is something to know about this result: why a part is missing, or what to try next. Null otherwise. */
+        notice?: string | null;
+        /** The request as it was understood: country names as codes, the default dates filled in. `data_through` says how recent the records behind the answer are. */
+        query?: Record<string, unknown>;
+        /** How many results match in all. Use it to decide between paging on and narrowing the query. */
+        total?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Search public posts across X communities with latest or top ordering and cursor pagination. */
     "aisa.search_twitter_community_posts": {
       input: {
@@ -51204,6 +55144,508 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Send a test message. Business Agent. Runs the message through the full agent pipeline in Meta sandbox with no WhatsApp user and no token billing. Pass back `conversationId` to continue a thread. Meta rate-limits it per number per hour.
+
+A write: needs messaging:write and is audited. */
+    "aisa.send_business_agent_test_message": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** conversationId for this operation. */
+        conversationId?: string;
+        /**
+         * message for this operation.
+         * @maxLength 4096
+         */
+        message: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream agent_response result. */
+        agent_response?: string;
+        /** Pass it back as conversationId to continue the thread. */
+        conversation_id?: string;
+        /** Upstream handoff_reason result. */
+        handoff_reason?: string;
+        /** Upstream message_id result. */
+        message_id?: string;
+        /** Upstream no_response_reason result. */
+        no_response_reason?: string;
+        /** Upstream product_variant_ids result. */
+        product_variant_ids?: Array<unknown>;
+        /** Upstream quick_replies result. */
+        quick_replies?: Array<unknown>;
+        /** Unix seconds. */
+        timestamp?: number;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Send an email. Email. Send an email.
+
+A write: needs messaging:write and is audited. */
+    "aisa.send_messaging_email": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * html for this operation.
+         * @minLength 1
+         */
+        html?: string;
+        /**
+         * subject for this operation.
+         * @minLength 1
+         */
+        subject: string;
+        /**
+         * text for this operation.
+         * @minLength 1
+         */
+        text?: string;
+        /**
+         * to for this operation.
+         * @minItems 1
+         */
+        to: Array<{
+          /**
+           * email for this operation.
+           * @format email
+           */
+          email: string;
+          /** name for this operation. */
+          name?: string;
+        }>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Send WhatsApp conversion event. WhatsApp. Forward a WhatsApp Business Messaging conversion event to Meta's Conversions API with `action_source = business_messaging` and `messaging_channel = whatsapp`.
+
+Supported events:
+
+- `LeadSubmitted`
+- `QualifiedLead`
+- `Purchase`
+- `AddToCart`
+- `InitiateCheckout`
+- `ViewContent`
+- `OrderCreated`
+- `OrderCanceled`
+- `OrderReturned`
+
+The endpoint looks up the originating CTWA click ID (`ctwa_clid`) captured on the first inbound message of the conversation. It replays it on every event so Meta can attribute the conversion back to the Click-to-WhatsApp ad that drove the chat.
+
+Identify the conversation by phoneE164 (digits only, no +): the most recent ad-attributed conversation of that phone on the connection is used.
+
+A write: needs messaging:write and is audited. */
+    "aisa.send_whatsapp_conversion": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Optional product / content identifiers. */
+        contentIds?: Array<string>;
+        /**
+         * ISO 4217 currency code (e.g. `USD`).
+         * @minLength 3
+         * @maxLength 3
+         */
+        currency?: string;
+        /**
+         * User email. Normalized + SHA-256 hashed before sending to Meta.
+         * @format email
+         */
+        email?: string;
+        /**
+         * Stable dedup key. Reuse to suppress duplicate events
+         * (Meta dedupes against pixel events with the same id).
+         * @minLength 1
+         */
+        eventId: string;
+        /**
+         * Event names accepted by Meta's CAPI for Business
+         * Messaging. Other standard pixel events including `Lead`,
+         * `CompleteRegistration`, `Subscribe`, `Schedule`, `Contact`,
+         * `StartTrial`, `AddPaymentInfo`, `Search`, and
+         * `SubmitApplication` are rejected with subcode 2804066
+         * ("Messaging Event Invalid Event Type") on
+         * `action_source = business_messaging` events. Custom event
+         * names are also rejected.
+         *
+         * Use `LeadSubmitted` (NOT `Lead`) when a lead comes in and
+         * `QualifiedLead` once your team qualifies it.
+         */
+        eventName: "LeadSubmitted" | "QualifiedLead" | "Purchase" | "AddToCart" | "InitiateCheckout" | "ViewContent" | "OrderCreated" | "OrderCanceled" | "OrderReturned";
+        /**
+         * Unix seconds. Defaults to the time of the request when
+         * omitted. Meta's attribution window is 7 days from click;
+         * events older than that lose attribution.
+         */
+        eventTime?: number;
+        /**
+         * Stable customer identifier. Lowercased + SHA-256 hashed
+         * before sending to Meta.
+         */
+        externalId?: string;
+        /**
+         * Contact phone number, digits only without +. Resolves the most recent CTWA-attributed conversation for this phone on the connected account.
+         * @minLength 1
+         */
+        phoneE164?: string;
+        /** Meta test event code. Shows the event in the matching dataset Test Events tab; Meta still processes the event, so omit this field in production. */
+        testCode?: string;
+        /** Conversion value (e.g. order total). */
+        value?: number;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Events rejected by Meta (see failures). */
+        eventsFailed?: number;
+        /** Events accepted by Meta. */
+        eventsReceived?: number;
+        /**
+         * Per-event failure detail. Empty when all events were
+         * accepted.
+         */
+        failures?: Array<unknown>;
+        /** Upstream platform result. */
+        platform?: string;
+        /** The test code sent to Meta, or `null` when the request carried none. */
+        testCode?: string | null;
+        /**
+         * Meta `fbtrace_id` for debugging. Surface in support
+         * tickets.
+         */
+        traceId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Send an approved WhatsApp template to one phone number. WhatsApp Inbox. Send an approved WhatsApp template to one phone number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.send_whatsapp_template": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * participantId for this operation.
+         * @minLength 1
+         */
+        participantId: string;
+        /**
+         * templateLanguage for this operation.
+         * @minLength 1
+         */
+        templateLanguage: string;
+        /**
+         * templateName for this operation.
+         * @minLength 1
+         */
+        templateName: string;
+        /** templateParams for this operation. */
+        templateParams?: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Set connector credentials. Business Agent. Set or rotate the connector's credentials in place: `kind: api_key`, `kind: oauth`
+(client credentials) or `kind: certificate` (mTLS client certificate). Meta has no call
+that removes a credential layer; change the connector's `auth_type` or delete it instead.
+
+A write: needs messaging:write and is audited. */
+    "aisa.set_business_agent_connector_credentials": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** parameters for this operation. */
+        parameters: {
+          /** Where the connector injects the API key on each call. */
+          api_key_config: {
+            /** body_params for this operation. */
+            body_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** headers for this operation. */
+            headers?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** query_params for this operation. */
+            query_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            [key: string]: unknown;
+          };
+          /** kind for this operation. */
+          kind: "api_key";
+          [key: string]: unknown;
+        } | {
+          /** kind for this operation. */
+          kind: "oauth";
+          /** oauth_config for this operation. */
+          oauth_config: {
+            /** client_id for this operation. */
+            client_id: string;
+            /** client_secret for this operation. */
+            client_secret: string;
+            /** scopes_to_request for this operation. */
+            scopes_to_request?: Array<string>;
+            /** token_request_content_type for this operation. */
+            token_request_content_type?: string;
+            /**
+             * token_url for this operation.
+             * @format uri
+             */
+            token_url: string;
+            [key: string]: unknown;
+          };
+          [key: string]: unknown;
+        } | {
+          /** PEM. */
+          ca_certificate?: string;
+          /** PEM. */
+          client_certificate: string;
+          /** PEM. */
+          client_key: string;
+          /** kind for this operation. */
+          kind: "certificate";
+          [key: string]: unknown;
+        };
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Set business username. WhatsApp. Claim or transfer a WhatsApp Business username for the account.
+
+### Username rules
+
+- 3-35 characters
+- letters/digits/period/underscore only
+- must contain at least one letter
+- no leading or trailing periods
+- no consecutive periods
+- no `www` prefix
+- no domain TLD suffix (e.g. `.com`)
+
+### Transfers
+
+If the desired username is currently held by another account, pass `transferAction: "force_transfer"` to request a transfer.
+
+A write: needs messaging:write and is audited. */
+    "aisa.set_whatsapp_business_username": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Pass `force_transfer` to request a transfer if the username is held by another account
+         * @default "none"
+         */
+        transferAction?: "none" | "force_transfer";
+        /**
+         * Desired username. Letters, digits, period, and underscore only. Must contain at least one letter. No leading, trailing, or consecutive periods. No www prefix. No domain TLD suffix.
+         * @minLength 3
+         * @maxLength 35
+         */
+        username: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream status result. */
+        status?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream username result. */
+        username?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Set ice breakers and commands. WhatsApp. Set ice breaker prompts (up to 3, 80 characters each), slash commands (up to 30) and the welcome-message flag on the number. Only the fields you send are changed. A tapped prompt arrives as a normal `message.received` carrying its text.
+
+A write: needs messaging:write and is audited. */
+    "aisa.set_whatsapp_conversational_automation": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Slash commands shown when a person types `/`. Names are unique, letters, digits and underscores, without the slash.
+         * @maxItems 30
+         */
+        commands?: Array<{
+          /**
+           * command_description for this operation.
+           * @minLength 1
+           * @maxLength 256
+           */
+          command_description: string;
+          /**
+           * command_name for this operation.
+           * @minLength 1
+           * @maxLength 30
+           * @pattern ^[a-zA-Z0-9_]+$
+           */
+          command_name: string;
+          [key: string]: unknown;
+        }>;
+        /** When true, Meta sends a `request_welcome` event the first time a person opens a chat with the number. */
+        enable_welcome_message?: boolean;
+        /**
+         * Ice breakers shown to a person opening a chat. Tapping one sends its text as a normal message.
+         * @maxItems 3
+         */
+        prompts?: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Register a Flows encryption key. WhatsApp flows. Register (or replace) the RSA business public key for WhatsApp Flows endpoint encryption on the phone number.
+
+- Uploading a new key replaces the previous one: only one key is active per phone number. - The corresponding private key must be served by the flow's endpoint. Otherwise endpoint-backed flows (flow_action: data_exchange) will fail at runtime even though the key is registered.
+
+A write: needs messaging:write and is audited. */
+    "aisa.set_whatsapp_flow_encryption_key": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** RSA public key in PEM format. Rejected if it is a private key or not a valid RSA public key PEM. */
+        businessPublicKey: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Check a search phrase for spelling corrections in a selected country and language. */
     "aisa.spellcheck_brave_query": {
       input: {
@@ -51229,6 +55671,41 @@ declare module "@oomol-lab/connector" {
         results?: Array<unknown>;
         /** The returned type value. */
         type?: string;
+        [key: string]: unknown;
+      };
+    };
+    /** Start an evaluation run. Business Agent. Simulates the given scenarios against the agent and scores them. Answers 202 with a `job_id` to poll with GET.
+
+A write: needs messaging:write and is audited. */
+    "aisa.start_business_agent_evaluation": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * evalCaseIds for this operation.
+         * @minItems 1
+         * @maxItems 100
+         */
+        evalCaseIds: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream job_id result. */
+        job_id?: string;
+        /** Upstream status result. */
+        status?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -52486,6 +56963,80 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Unblock users. WhatsApp. Unblock one or more previously blocked WhatsApp users on this number. Up to 1,000 users per request; per-user failures are reported in
+`failed` without failing the rest of the batch.
+
+A write: needs messaging:write and is audited. */
+    "aisa.unblock_whatsapp_users": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Phone numbers (E.164) or WhatsApp user IDs to unblock.
+         * @minItems 1
+         * @maxItems 1000
+         */
+        users: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Users that could not be unblocked, with reasons. */
+        failed?: Array<unknown>;
+        /** Users successfully unblocked. */
+        unblocked?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Unlink a catalog from a WhatsApp number. WhatsApp.
+
+A write: needs messaging:write and is audited. */
+    "aisa.unlink_whatsapp_catalog": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * An owned OOMOL Ads connection ID.
+         * @format uuid
+         */
+        catalogConnectionId?: string;
+        /** Meta catalog ID */
+        catalogId: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream catalogId result. */
+        catalogId?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream wabaId result. */
+        wabaId?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Create an unprotected PDF copy using the source document password. */
     "aisa.unlock_pdf": {
       input: {
@@ -52892,6 +57443,563 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Replace usage budgets. Business Agent. The full desired set: budgets left out are removed, an empty list returns to unlimited. Pass `budget_id` to edit one in place. When a cap is hit the agent finishes its turn, stops answering and hands the thread to a human until the window rolls over.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_budget": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** budgets for this operation. */
+        budgets: Array<{
+          /** Pass it back to edit an existing budget; omit to add one. */
+          budget_id?: string;
+          /**
+           * max_budget for this operation.
+           * @minimum 1
+           */
+          max_budget: number;
+          /** Rolling window in the WABA timezone. */
+          time_window: "one_day" | "seven_days" | "fourteen_days" | "thirty_days";
+          /** Tokens count across the Business Manager, AI turns per conversation. */
+          unit_type: "token" | "ai_turn";
+          [key: string]: unknown;
+        }>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream budgets result. */
+        budgets?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a connector. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_connector": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** auth_config for this operation. */
+        auth_config?: {
+          /** Where the connector injects the API key on each call. */
+          api_key?: {
+            /** body_params for this operation. */
+            body_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** headers for this operation. */
+            headers?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            /** query_params for this operation. */
+            query_params?: Array<{
+              /** field_name for this operation. */
+              field_name: string;
+              /** prefix for this operation. */
+              prefix?: string;
+              /** value for this operation. */
+              value: string;
+              [key: string]: unknown;
+            }>;
+            [key: string]: unknown;
+          };
+          /** oauth2_client_credentials for this operation. */
+          oauth2_client_credentials?: {
+            /** client_id for this operation. */
+            client_id: string;
+            /** client_secret for this operation. */
+            client_secret: string;
+            /** scopes_to_request for this operation. */
+            scopes_to_request?: Array<string>;
+            /** token_request_content_type for this operation. */
+            token_request_content_type?: string;
+            /**
+             * token_url for this operation.
+             * @format uri
+             */
+            token_url: string;
+            [key: string]: unknown;
+          };
+          [key: string]: unknown;
+        };
+        /** auth_type for this operation. */
+        auth_type: "OAUTH2_CLIENT_CREDENTIALS" | "API_KEY" | "NONE";
+        /**
+         * Public HTTPS URL reachable from Meta.
+         * @format uri
+         */
+        base_url: string;
+        /** connector_protocol for this operation. */
+        connector_protocol?: string;
+        /** Tell the agent what the service provides. */
+        description?: string;
+        /** Unique per number. */
+        name: string;
+        /** requires_certificate for this operation. */
+        requires_certificate?: boolean;
+        /** user_auth_injection_config for this operation. */
+        user_auth_injection_config?: {
+          /** field_name for this operation. */
+          field_name: string;
+          /** location for this operation. */
+          location: string;
+          /** prefix for this operation. */
+          prefix?: string;
+          [key: string]: unknown;
+        };
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a connector tool. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_connector_tool": {
+      input: {
+        /** connectorId for this operation. */
+        connectorId: string;
+        /** toolId for this operation. */
+        toolId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** When and how the agent should use the operation. */
+        description: string;
+        /** name for this operation. */
+        name: string;
+        /** Meta request definition: method, path, path_parameters, query_parameters, headers and a typed body schema (content_type, params, required). */
+        request_definition: Record<string, unknown>;
+        /** transformation_spec for this operation. */
+        transformation_spec?: Record<string, unknown>;
+        /** user_auth_action_config for this operation. */
+        user_auth_action_config?: Record<string, unknown>;
+        /** user_auth_required for this operation. */
+        user_auth_required?: boolean;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a FAQ. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_faq": {
+      input: {
+        /** faqId for this operation. */
+        faqId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Self-contained; the agent retrieves entries independently.
+         * @maxLength 8000
+         */
+        answer: string;
+        /** metadata for this operation. */
+        metadata?: Record<string, string>;
+        /**
+         * Phrase it the way a customer would ask it; one topic per entry.
+         * @maxLength 1000
+         */
+        question: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Replace business information. Business Agent. Full replacement: every field you send overwrites the stored value; fields you omit are cleared.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_information": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** business_description for this operation. */
+        business_description?: string;
+        /** contact_info for this operation. */
+        contact_info?: {
+          /** address for this operation. */
+          address?: string;
+          /** email for this operation. */
+          email?: string;
+          /** hours_of_operation for this operation. */
+          hours_of_operation?: string;
+          [key: string]: unknown;
+        } | null;
+        /** delivery_and_shipping for this operation. */
+        delivery_and_shipping?: string;
+        /** payment_method for this operation. */
+        payment_method?: string;
+        /** purchase_info for this operation. */
+        purchase_info?: string;
+        /** return_policy for this operation. */
+        return_policy?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream business_description result. */
+        business_description?: string;
+        /** Upstream contact_info result. */
+        contact_info?: Record<string, unknown> | null;
+        /** Upstream delivery_and_shipping result. */
+        delivery_and_shipping?: string;
+        /** Upstream payment_method result. */
+        payment_method?: string;
+        /** Upstream purchase_info result. */
+        purchase_info?: string;
+        /** Upstream return_policy result. */
+        return_policy?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update agent settings. Business Agent. Partial update: fields you omit keep their value.
+
+- `rollout.enabled: true` turns the agent on for new conversations; `false` stops it on every thread. - Turning it on for `EVERYONE` needs a payment method on the Business Agent billable account (Meta accepts the call but delivers nothing without one). - `ALLOWLISTED_ONLY` does not need one, which is how you test with a few numbers before billing. - `never_say_phrases` replaces the whole list.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_settings": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** agentId for this operation. */
+        agentId?: string;
+        /** ai_audience for this operation. */
+        ai_audience?: "EVERYONE" | "ALLOWLISTED_ONLY";
+        /** followup for this operation. */
+        followup?: {
+          /** enabled for this operation. */
+          enabled: boolean;
+          /** followup_interval_in_seconds for this operation. */
+          followup_interval_in_seconds?: 0 | 300 | 900 | 1800 | 3600 | 7200 | 28800 | 86400;
+          /**
+           * message for this operation.
+           * @maxLength 1024
+           */
+          message?: string;
+          [key: string]: unknown;
+        };
+        /** handoff for this operation. */
+        handoff?: {
+          /** enabled for this operation. */
+          enabled: boolean;
+          /**
+           * message for this operation.
+           * @maxLength 1024
+           */
+          message?: string;
+          /** message_selection for this operation. */
+          message_selection?: "DEFAULT" | "AGENT" | "CUSTOM";
+          [key: string]: unknown;
+        };
+        /** Exact phrases the agent must never say; the full replacement list. */
+        never_say_phrases?: Array<string>;
+        /** rollout for this operation. */
+        rollout?: {
+          /** enabled for this operation. */
+          enabled: boolean;
+          [key: string]: unknown;
+        };
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream agent_id result. */
+        agent_id?: string;
+        /** EVERYONE answers all consumers; ALLOWLISTED_ONLY answers only the allowlist and needs no payment method. */
+        ai_audience?: string | null;
+        /** Upstream channel result. */
+        channel?: string;
+        /** Upstream followup result. */
+        followup?: Record<string, unknown> | null;
+        /** Upstream handoff result. */
+        handoff?: Record<string, unknown> | null;
+        /** Exact phrases the agent must never say. */
+        never_say_phrases?: Array<unknown>;
+        /** Upstream rollout result. */
+        rollout?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a skill. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_skill": {
+      input: {
+        /** skillId for this operation. */
+        skillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * When the agent should apply the skill.
+         * @maxLength 1024
+         */
+        description?: string;
+        /**
+         * The instructions themselves. Avoid two skills that both claim priority for the same situation.
+         * @maxLength 20000
+         */
+        skill: string;
+        /**
+         * Lowercase letters, digits and hyphens, e.g. greeting-skill.
+         * @maxLength 64
+         * @pattern ^[a-z0-9]+(?:-[a-z0-9]+)*$
+         */
+        title?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a UI skill. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_ui_skill": {
+      input: {
+        /** uiSkillId for this operation. */
+        uiSkillId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** component_type for this operation. */
+        component_type: "carousel_quick_reply" | "carousel_url" | "cta_url" | "flow" | "image" | "interactive_list" | "interactive_reply_buttons" | "location" | "location_request";
+        /** Required for component_type flow, rejected otherwise. */
+        flow_id?: number;
+        /** When to send the component and everything needed to fill its fields. */
+        instruction: string;
+        /** status for this operation. */
+        status: "enabled" | "disabled";
+        /** title for this operation. */
+        title?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a crawled website. Business Agent.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_business_agent_website": {
+      input: {
+        /** websiteId for this operation. */
+        websiteId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** excluded_sub_domains for this operation. */
+        excluded_sub_domains?: Array<string>;
+        /** excluded_url_patterns for this operation. */
+        excluded_url_patterns?: Array<string>;
+        /** included_sub_domains for this operation. */
+        included_sub_domains?: Array<string>;
+        /** Only URLs containing one of these substrings are ingested. */
+        included_url_patterns?: Array<string>;
+        /** Crawl only these exact pages instead of the whole site. */
+        single_urls?: Array<string>;
+        /**
+         * url for this operation.
+         * @format uri
+         */
+        url: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Mark read or starred, or move a message. Email. `folder` moves the message. On Google a move swaps the inbox, trash and spam labels and keeps every other label; `archive` removes the inbox label.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_messaging_email_message": {
+      input: {
+        /** messageId for this operation. */
+        messageId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Well-known folder name or folder id to move into. */
+        folder?: string;
+        /** starred for this operation. */
+        starred?: boolean;
+        /** unread for this operation. */
+        unread?: boolean;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update every message in a thread. Email. Applies `unread`, `starred` or a `folder` move to each message of the thread.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_messaging_email_thread": {
+      input: {
+        /** threadId for this operation. */
+        threadId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Well-known folder name or folder id to move into. */
+        folder?: string;
+        /** starred for this operation. */
+        starred?: boolean;
+        /** unread for this operation. */
+        unread?: boolean;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream data result. */
+        data?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
     /** Edits a draft, scheduled or failed post. Turning a draft into a scheduled or published post needs social:publish. Published, publishing, partial and cancelled posts return 409 post_not_editable. */
     "aisa.update_social_post": {
       input: {
@@ -52987,8 +58095,18 @@ declare module "@oomol-lab/connector" {
             contentPreviewConfirmed?: boolean;
             /** True only after the user explicitly consents to posting on TikTok. */
             expressConsentGiven?: boolean;
-            /** TikTok commercial disclosure. */
+            /** TikTok commercial disclosure from creator-info: none, own-brand promotion (brand_organic), or paid partnership (brand_content). brand_content cannot use SELF_ONLY. */
             commercialContentType?: "none" | "brand_organic" | "brand_content";
+            /** TikTok: label the post as AI-generated when publishing. Set this before publication; updating an already-published TikTok post is not supported. Independent of commercial disclosure. */
+            videoMadeWithAi?: boolean;
+            /** TikTok: also disclose a paid partnership; only alongside commercialContentType brand_organic. */
+            brandPartnerPromote?: boolean;
+            /** TikTok: also disclose the creator's own brand; only alongside commercialContentType brand_content. */
+            isBrandOrganicPost?: boolean;
+            /** Platform media type override. TikTok accepts video or photo and otherwise derives it from the media items. */
+            mediaType?: string;
+            /** Platform-specific description. TikTok uses this for photo post captions (1 to 4000 characters). */
+            description?: string;
             /** The user's explicit YouTube audience choice. */
             madeForKids?: boolean;
             /** YouTube video visibility. */
@@ -53027,6 +58145,336 @@ declare module "@oomol-lab/connector" {
         title?: string | null;
         /** The upstream updatedAt field. */
         updatedAt?: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** Update business profile. WhatsApp. Update the WhatsApp Business profile. All fields are optional; only provided fields will be updated. Constraints: about max 139 chars, description max 512 chars, max 2 websites.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_business_profile": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Short business description (max 139 characters)
+         * @maxLength 139
+         */
+        about?: string;
+        /** Business address */
+        address?: string;
+        /**
+         * Full business description (max 512 characters)
+         * @maxLength 512
+         */
+        description?: string;
+        /**
+         * Business email
+         * @format email
+         */
+        email?: string;
+        /** Handle from resumable upload for profile picture */
+        profilePictureHandle?: string;
+        /** Business category, one of Meta's keys (e.g. AUTO, ENTERTAIN, RETAIL, PROF_SERVICES, OTHER) */
+        vertical?: string;
+        /**
+         * Business websites (max 2)
+         * @maxItems 2
+         */
+        websites?: Array<string>;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update a number's commerce settings. WhatsApp.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_commerce_settings": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * An owned OOMOL Ads connection ID.
+         * @format uuid
+         */
+        catalogConnectionId?: string;
+        /** isCartEnabled for this operation. */
+        isCartEnabled?: boolean;
+        /** isCatalogVisible for this operation. */
+        isCatalogVisible?: boolean;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream settings result. */
+        settings?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update flow. WhatsApp flows. Update metadata (name, categories, endpointUri) of a DRAFT flow. Published flows are immutable.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_flow": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * categories for this operation.
+         * @minItems 1
+         */
+        categories?: Array<"SIGN_UP" | "SIGN_IN" | "APPOINTMENT_BOOKING" | "LEAD_GENERATION" | "CONTACT_US" | "CUSTOMER_SUPPORT" | "SURVEY" | "OTHER">;
+        /**
+         * HTTPS-only data exchange endpoint for the flow. Settable only while the flow is in DRAFT, and the flow's uploaded Flow JSON must declare data_api_version "3.0" for the endpoint to be used.
+         * @format uri
+         */
+        endpointUri?: string;
+        /**
+         * New flow name
+         * @maxLength 128
+         */
+        name?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Upload flow JSON. WhatsApp flows. Upload or update the Flow JSON for a DRAFT flow. The Flow JSON defines all screens,
+components (text inputs, dropdowns, date pickers, etc.), and navigation.
+
+Meta validates the JSON on upload and returns any validation errors.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_flows_json": {
+      input: {
+        /** Flow ID */
+        flowId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The Flow JSON content. Pass as a JSON object or a JSON string. */
+        flow_json: Record<string, unknown> | string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Empty array if valid; otherwise, contains validation error details from Meta */
+        validation_errors?: Array<unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update group settings. WhatsApp. Update the subject, description, or join approval mode of a WhatsApp group.
+
+Not available on [Coexistence](/platforms/whatsapp/connect#whatsapp-business-app-coexistence) numbers. Requires a Cloud API-only number.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_group": {
+      input: {
+        /** Group ID */
+        groupId: string;
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * description for this operation.
+         * @maxLength 2048
+         */
+        description?: string;
+        /** joinApprovalMode for this operation. */
+        joinApprovalMode?: "approval_required" | "auto_approve";
+        /**
+         * subject for this operation.
+         * @maxLength 128
+         */
+        subject?: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update template. WhatsApp. Update one variant's components and/or its message_send_ttl_seconds. Name, language and category cannot change after creation.
+
+### Choosing the variant
+
+Meta stores one template per **name + language**, so a name identifies a family of variants, each with its own Meta id. Pass `language` to address one variant.
+
+- Without `language`, a name with a single variant resolves to that variant. A name with several returns `409 ambiguous_template` with `details.languages`. - A bare language (`es`) matches a single regional variant (`es_ES`).
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_templates_by_name": {
+      input: Record<string, unknown>;
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream template result. */
+        template?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Update template by id. WhatsApp. Update one variant's components and/or its message_send_ttl_seconds by its Meta id. Name, language and category cannot change.
+
+### Editing limits
+
+- Meta only allows editing templates in `APPROVED`, `REJECTED` or `PAUSED` state. - An approved template can be edited once per 24 hours and up to 10 times per 30 days. - A variant already in `PENDING` cannot be edited again until Meta finishes reviewing it.
+
+### Review
+
+A component update sends the variant back to Meta for review, so the `status` returned here is normally `PENDING`. A TTL-only update keeps an APPROVED variant approved.
+
+A write: needs messaging:write and is audited. */
+    "aisa.update_whatsapp_templates_id_by_id": {
+      input: Record<string, unknown>;
+      output: {
+        /** Upstream success result. */
+        success?: boolean;
+        /** Upstream template result. */
+        template?: Record<string, unknown>;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Upload a Business Agent knowledge file from a public URL, with an optional fileName. Supports PDF, DOC, DOCX, PNG, JPG and JPEG; CSV and XLSX require Meta extraction support. Maximum file size: 100 MB. Not idempotent. */
+    "aisa.upload_business_agent_file": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** Defaults to the last path segment of the URL. */
+        fileName?: string;
+        /**
+         * Publicly downloadable file URL.
+         * @format uri
+         */
+        url: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream file_name result. */
+        file_name?: string;
+        /** Upstream id result. */
+        id?: string;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Upload a WhatsApp business profile picture from a direct public image URL. Use a JPEG or PNG image, at most 5 MB; the HTTPS URL must return image bytes directly without redirects. */
+    "aisa.upload_whatsapp_profile_picture": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /**
+         * Publicly reachable https URL of the image (JPEG or PNG, max 5MB, recommended 640x640). Fetched server-side; must resolve directly without redirects.
+         * @format uri
+         */
+        url: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream message result. */
+        message?: string;
+        /** Upstream success result. */
+        success?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
         [key: string]: unknown;
       };
     };
@@ -53094,6 +58542,37 @@ declare module "@oomol-lab/connector" {
         email: string;
       };
       output: unknown;
+    };
+    /** Verify the Meta re-verification code for a BYO WhatsApp number. WhatsApp. Submits the OTP Meta sent in response to `POST /apis/v1/social/messaging/whatsapp/request-code`. This only verifies the number with Meta; it does not register it on the Cloud API. Call `POST /apis/v1/social/messaging/whatsapp/register` afterward to complete activation.
+
+A write: needs messaging:write and is audited. */
+    "aisa.verify_whatsapp_number": {
+      input: {
+        /**
+         * An owned OOMOL Messaging connection ID.
+         * @format uuid
+         */
+        connectionId: string;
+        /** The 6-digit code Meta sent to the phone. Non-digit separators (e.g. "749-456") are stripped automatically. */
+        code: string;
+        /**
+         * Stable key for this logical operation. Preserve it when retrying; never retry an uncertain write with a new key.
+         * @minLength 1
+         * @maxLength 128
+         */
+        idempotencyKey: string;
+      };
+      output: {
+        /** Upstream phoneNumberId result. */
+        phoneNumberId?: string;
+        /** Upstream verified result. */
+        verified?: boolean;
+        /** Owned OOMOL Messaging connection ID. */
+        connectionId?: string;
+        /** Upstream HTTP response status. */
+        httpStatus?: number;
+        [key: string]: unknown;
+      };
     };
   }
 }

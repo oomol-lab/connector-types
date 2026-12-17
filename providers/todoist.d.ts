@@ -1099,6 +1099,88 @@ declare module "@oomol-lab/connector" {
         nextCursor: string | null;
       };
     };
+    /** Move a Todoist task to one project, section or parent task. */
+    "todoist.move_task": {
+      input: Record<string, unknown>;
+      output: {
+        /** The moved Todoist task. */
+        task: {
+          /** Todoist task ID. */
+          id: string;
+          /** User ID that owns the task. */
+          user_id?: string;
+          /** Project ID that owns the task. */
+          project_id: string;
+          /** Section ID that owns the task. */
+          section_id?: string | null;
+          /** Parent task ID. */
+          parent_id?: string | null;
+          /** Task title. */
+          content: string;
+          /** Task description. */
+          description?: string;
+          /** Task label names. */
+          labels?: Array<string>;
+          /** Task priority from 1 to 4. */
+          priority?: number;
+          /** Whether the task is completed. */
+          checked?: boolean;
+          /** Whether the task is deleted. */
+          is_deleted?: boolean;
+          /** Whether subtasks are collapsed. */
+          is_collapsed?: boolean;
+          /** Number of comments on the task. */
+          note_count?: number;
+          /** Task order in Today and Upcoming. */
+          day_order?: number;
+          /** Task order within its parent scope. */
+          child_order?: number;
+          /** Task creation timestamp. */
+          added_at?: string;
+          /** Task update timestamp. */
+          updated_at?: string;
+          /** Task completion timestamp. */
+          completed_at?: string;
+          /** User ID that added the task. */
+          added_by_uid?: string;
+          /** User ID that assigned the task. */
+          assigned_by_uid?: string;
+          /** Assigned responsible user ID. */
+          responsible_uid?: string | null;
+          /** User ID that completed the task. */
+          completed_by_uid?: string;
+          /** Task due date payload. */
+          due?: {
+            /** Due date in YYYY-MM-DD or date-time form. */
+            date: string;
+            /** Human-readable due text. */
+            string?: string;
+            /** Language code used to parse the due text. */
+            lang?: string;
+            /** Exact due date-time in RFC 3339 form. */
+            datetime?: string;
+            /** Time zone for the due date-time. */
+            timezone?: string;
+            /** Whether the due date is recurring. */
+            is_recurring?: boolean;
+            [key: string]: unknown;
+          } | null;
+          /** Task deadline payload. */
+          deadline?: {
+            /** Deadline date in YYYY-MM-DD format. */
+            date: string;
+          } | null;
+          /** Task duration payload. */
+          duration?: {
+            /** Duration amount. */
+            amount: number;
+            /** Duration unit. */
+            unit: "minute" | "day";
+          } | null;
+          [key: string]: unknown;
+        };
+      };
+    };
     /** Update a Todoist comment by comment ID. */
     "todoist.update_comment": {
       input: {
@@ -1304,7 +1386,7 @@ declare module "@oomol-lab/connector" {
         };
       };
     };
-    /** Update a Todoist task by task ID. */
+    /** Update a Todoist task. Set at most one of projectId, sectionId or parentId. The move completes before other fields are updated. */
     "todoist.update_task": {
       input: {
         /**
@@ -1312,6 +1394,21 @@ declare module "@oomol-lab/connector" {
          * @minLength 1
          */
         taskId: string;
+        /**
+         * Project ID to move the task to.
+         * @minLength 1
+         */
+        projectId?: string;
+        /**
+         * Section ID to move the task to.
+         * @minLength 1
+         */
+        sectionId?: string;
+        /**
+         * Parent task ID to move the task under.
+         * @minLength 1
+         */
+        parentId?: string;
         /**
          * Updated task content.
          * @minLength 1
