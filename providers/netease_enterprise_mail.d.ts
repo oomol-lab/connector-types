@@ -175,6 +175,11 @@ declare module "@oomol-lab/connector" {
          * @exclusiveMinimum 0
          */
         uid: number;
+        /**
+         * Require the UIDVALIDITY returned by get_folder_status for this folder before fetching the message.
+         * @pattern ^[1-9][0-9]*$
+         */
+        expectedUidValidity?: string;
       };
       output: {
         /**

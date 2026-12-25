@@ -8,6 +8,7 @@ declare module "@oomol-lab/connector" {
         /**
          * A Mattermost object ID.
          * @minLength 1
+         * @pattern ^[^/?#]+$
          */
         channelId: string;
         /**
@@ -24,10 +25,46 @@ declare module "@oomol-lab/connector" {
         props?: Record<string, unknown>;
       };
       output: {
-        /** A Mattermost post object. */
+        /** A Mattermost post object. file_ids contains attachment IDs accepted by get_file_info and download_file. */
         post: Record<string, unknown>;
         /** The raw Mattermost API JSON response. */
         raw: unknown;
+      };
+    };
+    /** Download a Mattermost image or other attachment and return a temporary download URL. Uses the connected account's access to the original file; public Mattermost file links are not required. */
+    "mattermost.download_file": {
+      input: {
+        /**
+         * A Mattermost attachment ID from a post's file_ids or list_post_files.
+         * @minLength 1
+         * @pattern ^[^/?#]+$
+         */
+        fileId: string;
+      };
+      output: {
+        /**
+         * A Mattermost attachment ID from a post's file_ids or list_post_files.
+         * @minLength 1
+         * @pattern ^[^/?#]+$
+         */
+        fileId: string;
+        /** The attachment stored in temporary transit storage. Retrieve its bytes from transitUrl. */
+        file: {
+          /**
+           * The temporary URL for retrieving the attachment bytes.
+           * @format uri
+           */
+          transitUrl: string;
+          /** The original filename. */
+          name: string;
+          /** The downloaded MIME type. */
+          mimeType: string;
+          /**
+           * The downloaded file size in bytes.
+           * @minimum 0
+           */
+          sizeBytes: number;
+        };
       };
     };
     /** Retrieve one Mattermost channel by ID. */
@@ -36,6 +73,7 @@ declare module "@oomol-lab/connector" {
         /**
          * A Mattermost object ID.
          * @minLength 1
+         * @pattern ^[^/?#]+$
          */
         channelId: string;
       };
@@ -56,12 +94,72 @@ declare module "@oomol-lab/connector" {
         raw: unknown;
       };
     };
+    /** Get a Mattermost attachment's filename, MIME type, size, and image dimensions without downloading its contents. */
+    "mattermost.get_file_info": {
+      input: {
+        /**
+         * A Mattermost attachment ID from a post's file_ids or list_post_files.
+         * @minLength 1
+         * @pattern ^[^/?#]+$
+         */
+        fileId: string;
+      };
+      output: {
+        /** Mattermost attachment metadata, including image dimensions when available. */
+        file: {
+          /**
+           * A Mattermost attachment ID from a post's file_ids or list_post_files.
+           * @minLength 1
+           * @pattern ^[^/?#]+$
+           */
+          id: string;
+          /** The original filename. */
+          name: string;
+          /** The attachment MIME type, when supplied by Mattermost. */
+          mime_type?: string;
+          /**
+           * The attachment size in bytes.
+           * @minimum 0
+           */
+          size: number;
+          /**
+           * The image width in pixels, when available.
+           * @minimum 0
+           */
+          width?: number;
+          /**
+           * The image height in pixels, when available.
+           * @minimum 0
+           */
+          height?: number;
+          [key: string]: unknown;
+        };
+        /** The raw Mattermost API JSON response. */
+        raw: unknown;
+      };
+    };
+    /** Fetch a Mattermost post by ID. */
+    "mattermost.get_post": {
+      input: {
+        /**
+         * A Mattermost object ID.
+         * @minLength 1
+         * @pattern ^[^/?#]+$
+         */
+        postId: string;
+      };
+      output: {
+        /** A Mattermost post object. file_ids contains attachment IDs accepted by get_file_info and download_file. */
+        post: Record<string, unknown>;
+      };
+    };
     /** Retrieve one Mattermost team by ID. */
     "mattermost.get_team": {
       input: {
         /**
          * A Mattermost object ID.
          * @minLength 1
+         * @pattern ^[^/?#]+$
          */
         teamId: string;
       };
@@ -78,6 +176,7 @@ declare module "@oomol-lab/connector" {
         /**
          * A Mattermost object ID.
          * @minLength 1
+         * @pattern ^[^/?#]+$
          */
         channelId: string;
         /**
@@ -115,12 +214,57 @@ declare module "@oomol-lab/connector" {
         raw: unknown;
       };
     };
+    /** List metadata for a Mattermost post's attachments, including images. Use each file's id with download_file. */
+    "mattermost.list_post_files": {
+      input: {
+        /**
+         * A Mattermost object ID.
+         * @minLength 1
+         * @pattern ^[^/?#]+$
+         */
+        postId: string;
+      };
+      output: {
+        /** The files attached to the post. */
+        files: Array<{
+          /**
+           * A Mattermost attachment ID from a post's file_ids or list_post_files.
+           * @minLength 1
+           * @pattern ^[^/?#]+$
+           */
+          id: string;
+          /** The original filename. */
+          name: string;
+          /** The attachment MIME type, when supplied by Mattermost. */
+          mime_type?: string;
+          /**
+           * The attachment size in bytes.
+           * @minimum 0
+           */
+          size: number;
+          /**
+           * The image width in pixels, when available.
+           * @minimum 0
+           */
+          width?: number;
+          /**
+           * The image height in pixels, when available.
+           * @minimum 0
+           */
+          height?: number;
+          [key: string]: unknown;
+        }>;
+        /** The raw Mattermost API JSON response. */
+        raw: unknown;
+      };
+    };
     /** List public Mattermost channels in a team. */
     "mattermost.list_team_channels": {
       input: {
         /**
          * A Mattermost object ID.
          * @minLength 1
+         * @pattern ^[^/?#]+$
          */
         teamId: string;
         /**

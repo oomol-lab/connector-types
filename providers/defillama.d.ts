@@ -2624,7 +2624,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** displayName returned by DeFiLlama. */
           displayName?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** total7d returned by DeFiLlama. */
           total7d?: number;
           /** change_1d returned by DeFiLlama. */
@@ -2667,7 +2667,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** name returned by DeFiLlama. */
           name?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** change_1d returned by DeFiLlama. */
           change_1d?: number;
           [key: string]: unknown;
@@ -2699,7 +2699,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** name returned by DeFiLlama. */
           name?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** revenue24h returned by DeFiLlama. */
           revenue24h?: number;
           /** change_1d returned by DeFiLlama. */
@@ -2742,7 +2742,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** name returned by DeFiLlama. */
           name?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** revenue24h returned by DeFiLlama. */
           revenue24h?: number;
           /** change_1d returned by DeFiLlama. */
@@ -2780,7 +2780,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** displayName returned by DeFiLlama. */
           displayName?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** total7d returned by DeFiLlama. */
           total7d?: number;
           /** change_1d returned by DeFiLlama. */
@@ -2820,7 +2820,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** name returned by DeFiLlama. */
           name?: string;
           /** total24h returned by DeFiLlama. */
-          total24h?: number;
+          total24h?: number | null;
           /** change_1d returned by DeFiLlama. */
           change_1d?: number;
           [key: string]: unknown;
@@ -2897,9 +2897,9 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
         /** List of protocols with their volume data */
         protocols?: Array<{
           /** 24-hour volume */
-          total24h?: number;
+          total24h?: number | null;
           /** 48-hour to 24-hour volume */
-          total48hto24h?: number;
+          total48hto24h?: number | null;
           /** 7-day volume */
           total7d?: number;
           /** 14-day to 7-day volume */
@@ -3284,13 +3284,13 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
           /** chains returned by DeFiLlama. */
           chains?: Array<string>;
           /** tvl returned by DeFiLlama. */
-          tvl?: number;
+          tvl?: number | null;
           /** chainTvls returned by DeFiLlama. */
           chainTvls?: Record<string, number>;
           /** change_1d returned by DeFiLlama. */
-          change_1d?: number;
+          change_1d?: number | null;
           /** change_7d returned by DeFiLlama. */
-          change_7d?: number;
+          change_7d?: number | null;
           [key: string]: unknown;
         }>;
         [key: string]: unknown;
@@ -3834,8 +3834,8 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
       output: {
         /** DeFiLlama response. */
         data: Array<{
-          /** date returned by DeFiLlama. */
-          date?: number;
+          /** date returned by DeFiLlama, as a Unix timestamp string. */
+          date?: string;
           /** totalCirculating returned by DeFiLlama. */
           totalCirculating?: {
             /** peggedUSD returned by DeFiLlama. */
@@ -3861,8 +3861,8 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
       output: {
         /** DeFiLlama response. */
         data: Array<{
-          /** date returned by DeFiLlama. */
-          date?: number;
+          /** date returned by DeFiLlama, as a Unix timestamp string. */
+          date?: string;
           /** totalCirculating returned by DeFiLlama. */
           totalCirculating?: {
             /** peggedUSD returned by DeFiLlama. */
@@ -3968,7 +3968,7 @@ Covers US-listed companies. All monetary values are in USD. Requires an API plan
               [key: string]: unknown;
             }>;
           /** price returned by DeFiLlama. */
-          price?: number;
+          price?: number | null;
           [key: string]: unknown;
         }>;
         [key: string]: unknown;

@@ -48,6 +48,20 @@ declare module "@oomol-lab/connector" {
           date?: string;
           /** Participant names and email addresses when available. */
           attendees?: string;
+          /** Attachments listed by Granola. */
+          attachments?: Array<{
+            /**
+             * Attachment ID.
+             * @minLength 1
+             */
+            id: string;
+            /** Attachment type. */
+            type?: string;
+            /** Time since the first screenshot in minutes:seconds. */
+            at?: string;
+            /** Generated screenshot description. */
+            description?: string;
+          }>;
           /** Meeting summary, preserving its original Markdown when present. */
           summary?: string;
         }>;
@@ -222,6 +236,20 @@ declare module "@oomol-lab/connector" {
           date?: string;
           /** Participant names and email addresses when available. */
           attendees?: string;
+          /** Attachments listed by Granola. */
+          attachments?: Array<{
+            /**
+             * Attachment ID.
+             * @minLength 1
+             */
+            id: string;
+            /** Attachment type. */
+            type?: string;
+            /** Time since the first screenshot in minutes:seconds. */
+            at?: string;
+            /** Generated screenshot description. */
+            description?: string;
+          }>;
           /** Meeting summary, preserving its original Markdown when present. */
           summary?: string;
         }>;
