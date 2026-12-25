@@ -363,6 +363,46 @@ declare module "@oomol-lab/connector" {
         success: true;
       };
     };
+    /** Download a file or the MIME contents of an Outlook item attachment to a temporary URL. Graph does not support downloading reference attachments. */
+    "outlook.download_attachment": {
+      input: {
+        /**
+         * Outlook message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /**
+         * Attachment ID returned as id by list_attachments.
+         * @minLength 1
+         */
+        attachmentId: string;
+        /** Suggested filename. Pass name from list_attachments for the original name. Defaults to outlook-attachment. */
+        filename?: string;
+      };
+      output: {
+        /**
+         * Outlook message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /**
+         * Attachment ID returned as id by list_attachments.
+         * @minLength 1
+         */
+        attachmentId: string;
+        /** Use this filename when saving the file. The temporary URL may use a different name. */
+        filename: string;
+        /** Content type of the downloaded attachment. */
+        mimeType: string;
+        /** Downloaded size in bytes. */
+        sizeBytes: number;
+        /**
+         * Temporary download URL.
+         * @format uri
+         */
+        transitUrl: string;
+      };
+    };
     /** Get the current Outlook mailbox settings, including automatic replies, locale, time zone, and working hours. */
     "outlook.get_mailbox_settings": {
       input: Record<string, never>;
@@ -597,6 +637,47 @@ declare module "@oomol-lab/connector" {
         /** User principal name for the current account. */
         userPrincipalName?: string;
         [key: string]: unknown;
+      };
+    };
+    /** List attachment metadata for an Outlook message, including inline attachments. Use id and name as attachmentId and filename for download_attachment. */
+    "outlook.list_attachments": {
+      input: {
+        /**
+         * Outlook message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /**
+         * Pagination URL returned for the same message.
+         * @format uri
+         */
+        nextLink?: string;
+      };
+      output: {
+        /** Outlook attachments without file contents. */
+        attachments: Array<{
+          /**
+           * Attachment ID returned as id by list_attachments.
+           * @minLength 1
+           */
+          id: string;
+          /** Attachment display name. */
+          name: string;
+          /** Graph attachment type. Reference attachments cannot be downloaded. */
+          "@odata.type"?: string;
+          /** Attachment MIME type. */
+          contentType?: string | null;
+          /** File attachment Content-ID to match a cid: reference in the HTML message body. */
+          contentId?: string | null;
+          /** Attachment size in bytes. */
+          size?: number;
+          /** Whether the attachment is embedded in the message. */
+          isInline?: boolean;
+          /** When the attachment was last modified. */
+          lastModifiedDateTime?: string;
+        }>;
+        /** Pagination URL, or null on the last page. */
+        nextLink: string | null;
       };
     };
     /** List the root-level Outlook mail folders for the connected mailbox, with optional hidden folders and field selection. */

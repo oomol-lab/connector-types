@@ -82,8 +82,6 @@ declare module "@oomol-lab/connector" {
           title: string;
           /** Page URL. */
           url: string;
-          /** Page description. */
-          description: string;
           /** Relevant page excerpt, when available. */
           snippet?: string;
           /** Publication time as an ISO 8601 timestamp, when available. */

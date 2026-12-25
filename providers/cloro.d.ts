@@ -630,7 +630,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Google AI Mode results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Google AI Mode results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_aimode": {
       input: Record<string, unknown>;
       output: {
@@ -641,7 +641,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Bing Search results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Bing Search results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_bing": {
       input: {
         /**
@@ -682,7 +682,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Bing AI Mode results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Bing AI Mode results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_bing_aimode": {
       input: (unknown);
       output: {
@@ -693,7 +693,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve ChatGPT results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve ChatGPT results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_chatgpt": {
       input: (unknown);
       output: {
@@ -704,7 +704,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Gemini results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Gemini results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_gemini": {
       input: (unknown);
       output: {
@@ -715,7 +715,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Google Search results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Google Search results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_google": {
       input: Record<string, unknown>;
       output: {
@@ -726,7 +726,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Google News results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Google News results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_google_news": {
       input: Record<string, unknown>;
       output: {
@@ -737,7 +737,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Google product details results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Google product details results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_google_product": {
       input: {
         /**
@@ -755,7 +755,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Retrieve Meta AI results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. Sync calls include a credit surcharge; Google product tokens expire after five minutes. */
+    /** Retrieve Meta AI results synchronously. For long-running or bulk work, use create_task or create_batch_tasks. A sync call costs the same credits as the async task; Google product tokens expire after five minutes. */
     "cloro.monitor_meta_ai": {
       input: (unknown);
       output: {

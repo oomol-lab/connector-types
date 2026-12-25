@@ -2,6 +2,62 @@ import "@oomol-lab/connector";
 
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
+    /** Synthesize speech audio synchronously with Doubao Speech. */
+    "doubao_speech.generate_speech": {
+      input: {
+        /**
+         * The text to synthesize.
+         * @minLength 1
+         * @maxLength 10000
+         */
+        text: string;
+        /**
+         * The Doubao Speech speaker ID.
+         * @minLength 1
+         */
+        voice: string;
+        /**
+         * The synthesized audio format.
+         * @default "mp3"
+         */
+        format?: "mp3" | "wav" | "pcm" | "ogg_opus";
+        /** The audio sample rate in hertz. Defaults to 48000 for ogg_opus and 24000 for other formats. */
+        sampleRate?: 8000 | 16000 | 22050 | 24000 | 32000 | 44100 | 48000;
+        /**
+         * Speech rate adjustment from -50 to 100, where 0 is normal speed.
+         * @minimum -50
+         * @maximum 100
+         */
+        speechRate?: number;
+        /**
+         * Loudness adjustment from -50 to 100, where 0 is normal volume.
+         * @minimum -50
+         * @maximum 100
+         */
+        loudnessRate?: number;
+      };
+      output: {
+        /**
+         * The downloadable synthesized audio URL.
+         * @minLength 1
+         */
+        audioUrl: string;
+        /** The synthesized audio format. */
+        format: "mp3" | "wav" | "pcm" | "ogg_opus";
+        /** The audio sample rate in hertz. */
+        sampleRate: number;
+        /**
+         * The input text length in UTF-16 code units.
+         * @minimum 0
+         */
+        requestedTextLength?: number;
+        /**
+         * The billed character count reported by Doubao Speech when available.
+         * @minimum 0
+         */
+        synthesizedTextLength?: number;
+      };
+    };
     /** Retrieve a Doubao recording-file speech recognition task state and output. */
     "doubao_speech.get_stt": {
       input: {
@@ -72,56 +128,6 @@ declare module "@oomol-lab/connector" {
         };
       };
     };
-    /** Retrieve a Doubao Speech 2.0 text-to-speech task state and output. */
-    "doubao_speech.get_tts": {
-      input: {
-        /**
-         * The opaque Doubao Speech task identifier returned by the selected connection.
-         * @minLength 1
-         */
-        taskId: string;
-      };
-      output: {
-        /**
-         * The opaque Doubao Speech task identifier returned by the selected connection.
-         * @minLength 1
-         */
-        taskId: string;
-        /** The task is processing. */
-        state: "processing";
-        /**
-         * The task progress percentage when available.
-         * @minimum 0
-         * @maximum 100
-         */
-        progress?: number;
-      } | {
-        /**
-         * The opaque Doubao Speech task identifier returned by the selected connection.
-         * @minLength 1
-         */
-        taskId: string;
-        /** The task succeeded. */
-        state: "succeeded";
-        /**
-         * The temporary synthesized audio URL.
-         * @minLength 1
-         */
-        audioUrl: string;
-        /** The Unix timestamp when the audio URL expires. */
-        urlExpiresAt?: number;
-        /**
-         * The requested text length reported by Doubao Speech.
-         * @minimum 0
-         */
-        requestedTextLength?: number;
-        /**
-         * The synthesized text length reported by Doubao Speech.
-         * @minimum 0
-         */
-        synthesizedTextLength?: number;
-      };
-    };
     /** Submit an asynchronous Doubao recording-file speech recognition task. */
     "doubao_speech.submit_stt": {
       input: {
@@ -139,34 +145,6 @@ declare module "@oomol-lab/connector" {
          * @default false
          */
         enableSpeakerInfo?: boolean;
-      };
-      output: {
-        /**
-         * The opaque Doubao Speech task identifier returned by the selected connection.
-         * @minLength 1
-         */
-        taskId: string;
-      };
-    };
-    /** Submit an asynchronous Doubao Speech 2.0 text-to-speech task. */
-    "doubao_speech.submit_tts": {
-      input: {
-        /**
-         * The text to synthesize.
-         * @minLength 1
-         * @maxLength 100000
-         */
-        text: string;
-        /**
-         * The Doubao Speech speaker ID.
-         * @minLength 1
-         */
-        voice: string;
-        /**
-         * The synthesized audio format.
-         * @default "mp3"
-         */
-        format?: "mp3" | "wav" | "pcm" | "ogg_opus";
       };
       output: {
         /**
