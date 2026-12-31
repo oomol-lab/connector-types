@@ -1694,8 +1694,12 @@ declare module "@oomol-lab/connector" {
          * The total duration of the output video in seconds. Supported durations depend on the chosen model:
          *
          * * **`gemini-omni-1.1`**: any integer from 3 to 10
+         * * **`gemini-omni-1.2`**: any integer from 3 to 15
+         * * **`happywan`**: any integer from 2 to 45
          * * **`kling-2.6`**: 5, 10
          * * **`kling-3.0`**: any integer from 3 to 15
+         * * **`kling-4.0`**: any integer from 3 to 30
+         * * **`kling-4.5-preview`**: any integer from 3 to 45
          * * **`ltx-2.5`**: any integer from 1 to 60
          * * **`minimax-h3`**: any integer from 1 to 30
          * * **`seedance-1.5`**: any integer from 4 to 12
@@ -1715,10 +1719,14 @@ declare module "@oomol-lab/connector" {
         /**
          * The AI model to use for video generation.
          *
-         * * `default`: uses our currently recommended model for general use. For paid tiers, defaults to `kling-3.0`. For free tiers, it defaults to `ltx-2.5`.
+         * * `default`: Magic Hour chooses a model based on the account tier, resolution and duration.
          * * `gemini-omni-1.1`: Best for precise short clips, first/last frames, and high-resolution output.
+         * * `gemini-omni-1.2`: Clips up to 15 seconds with reference media and optional audio.
+         * * `happywan`: Clips up to 45 seconds with audio and an optional end frame.
          * * `kling-2.6`: Best for action, motion blur, and controlled camera moves.
          * * `kling-3.0`: Best for cinematic stories, references, and optional audio.
+         * * `kling-4.0`: Use image or video references and optional audio.
+         * * `kling-4.5-preview`: Create clips up to 45 seconds with optional dialogue, music and sound effects.
          * * `ltx-2.5`: Fastest for general scenes, long clips, audio, and rapid iteration.
          * * `minimax-h3`: Great for reference-driven clips with native audio and longer durations.
          * * `seedance-1.5`: Best for smooth, consistent motion with an end frame.
@@ -1733,13 +1741,17 @@ declare module "@oomol-lab/connector" {
          *
          * If you specify the deprecated model value that includes the `-audio` suffix, this will be the same as included `audio` as `true`.
          */
-        model?: "default" | "minimax-h3" | "kling-3.0" | "ltx-2.5" | "wan-2.2" | "seedance-2.5" | "wan-3.0" | "seedance-2.0-mini" | "veo3.1" | "veo3.1-lite" | "seedance-2.0" | "kling-2.6" | "gemini-omni-1.1" | "seedance-2.0-fast" | "seedance-1.5" | "sora-2" | "ltx-2.3" | "ltx-2" | "kling-2.5" | "kling-1.6" | "seedance" | "kling-2.5-audio" | "veo3.1-audio";
+        model?: "default" | "minimax-h3" | "kling-4.5-preview" | "kling-4.0" | "kling-3.0" | "ltx-2.5" | "wan-2.2" | "seedance-2.5" | "wan-3.0" | "happywan" | "seedance-2.0-mini" | "veo3.1" | "veo3.1-lite" | "seedance-2.0" | "kling-2.6" | "gemini-omni-1.2" | "gemini-omni-1.1" | "seedance-2.0-fast" | "seedance-1.5" | "sora-2" | "ltx-2.3" | "ltx-2" | "kling-2.5" | "kling-1.6" | "seedance" | "kling-2.5-audio" | "veo3.1-audio";
         /**
-         * Controls the output video resolution. Defaults to `720p` on paid tiers and `480p` on free tiers.
+         * Controls the output video resolution. Without a resolution or quality override, free accounts get `480p` with the default model. Other requests default to `720p` when the model supports it. On Free, choose a model available on your plan and set `resolution` to `480p`.
          *
          * * **`gemini-omni-1.1`**: Supports 360p, 720p, 1080p, 4k.
+         * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+         * * **`happywan`**: Supports 480p, 720p, 1080p.
          * * **`kling-2.6`**: Supports 720p, 1080p.
          * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
+         * * **`kling-4.0`**: Supports 720p, 1080p.
+         * * **`kling-4.5-preview`**: Requires a paid plan. Supports 480p (default) and 1080p. An explicit `720p` request fails.
          * * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
          * * **`minimax-h3`**: Supports 480p, 720p, 1080p.
          * * **`seedance-1.5`**: Supports 480p, 720p, 1080p.
@@ -1759,8 +1771,12 @@ declare module "@oomol-lab/connector" {
          *
          * Audio support varies by model:
          * * **`gemini-omni-1.1`**: Not supported
+         * * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
+         * * **`happywan`**: Toggle-able: no additional credits for audio
          * * **`kling-2.6`**: Not supported
          * * **`kling-3.0`**: Toggle-able: audio adds extra credits when enabled
+         * * **`kling-4.0`**: Toggle-able: no additional credits for audio
+         * * **`kling-4.5-preview`**: Toggle-able: no additional credits for audio
          * * **`ltx-2.5`**: Toggle-able: no additional credits for audio
          * * **`minimax-h3`**: Toggle-able: no additional credits for audio
          * * **`seedance-1.5`**: Toggle-able: audio adds extra credits when enabled
@@ -1797,8 +1813,12 @@ declare module "@oomol-lab/connector" {
            * The image to use as the last frame of the video.
            *
            * * **`gemini-omni-1.1`**: Supports 360p, 720p, 1080p, 4k.
+           * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k. Requires a duration of 10 seconds or less.
+           * * **`happywan`**: Supports 480p, 720p, 1080p.
            * * **`kling-2.6`**: Supports 1080p.
            * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
+           * * **`kling-4.0`**: Supports 720p, 1080p.
+           * * **`kling-4.5-preview`**: Supports 480p, 1080p.
            * * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
            * * **`minimax-h3`**: Supports 480p, 720p, 1080p.
            * * **`seedance-1.5`**: Supports 480p, 720p, 1080p.
@@ -1952,8 +1972,12 @@ declare module "@oomol-lab/connector" {
          * The total duration of the output video in seconds. Supported durations depend on the chosen model:
          *
          * * **`gemini-omni-1.1`**: any integer from 3 to 10
+         * * **`gemini-omni-1.2`**: any integer from 3 to 15
+         * * **`happywan`**: any integer from 2 to 45
          * * **`kling-2.6`**: 5, 10
          * * **`kling-3.0`**: any integer from 3 to 15
+         * * **`kling-4.0`**: any integer from 3 to 30
+         * * **`kling-4.5-preview`**: any integer from 3 to 45
          * * **`ltx-2.5`**: any integer from 1 to 60
          * * **`minimax-h3`**: any integer from 1 to 30
          * * **`seedance-1.5`**: any integer from 4 to 12
@@ -1974,8 +1998,12 @@ declare module "@oomol-lab/connector" {
          * Provide `aspect_ratio` to set the video’s aspect ratio. Determines the aspect ratio of the output video.
          *
          * * **`gemini-omni-1.1`**: Supports 16:9, 9:16.
+         * * **`gemini-omni-1.2`**: Supports 16:9, 9:16.
+         * * **`happywan`**: Supports 16:9, 9:16, 1:1.
          * * **`kling-2.6`**: Supports 9:16, 16:9, 1:1.
          * * **`kling-3.0`**: Supports 9:16, 16:9, 1:1.
+         * * **`kling-4.0`**: Supports 9:16, 16:9, 1:1.
+         * * **`kling-4.5-preview`**: Supports 9:16, 16:9, 1:1.
          * * **`ltx-2.5`**: Supports 9:16, 16:9, 1:1.
          * * **`minimax-h3`**: Supports 16:9, 9:16, 1:1.
          * * **`seedance-1.5`**: Supports 9:16, 16:9, 1:1.
@@ -1991,11 +2019,15 @@ declare module "@oomol-lab/connector" {
          */
         aspect_ratio?: "16:9" | "9:16" | "1:1";
         /**
-         * Controls the output video resolution. Defaults to `720p` on paid tiers and `480p` on free tiers.
+         * Controls the output video resolution. Without a resolution or quality override, free accounts get `480p` with the default model. Other requests default to `720p` when the model supports it. On Free, choose a model available on your plan and set `resolution` to `480p`.
          *
          * * **`gemini-omni-1.1`**: Supports 360p, 720p, 1080p, 4k.
+         * * **`gemini-omni-1.2`**: Supports 360p, 720p, 1080p, 4k.
+         * * **`happywan`**: Supports 480p, 720p, 1080p.
          * * **`kling-2.6`**: Supports 720p, 1080p.
          * * **`kling-3.0`**: Supports 720p, 1080p, 4k.
+         * * **`kling-4.0`**: Supports 720p, 1080p.
+         * * **`kling-4.5-preview`**: Requires a paid plan. Supports 480p (default) and 1080p. An explicit `720p` request fails.
          * * **`ltx-2.5`**: Supports 480p, 720p, 1080p.
          * * **`minimax-h3`**: Supports 480p, 720p, 1080p.
          * * **`seedance-1.5`**: Supports 480p, 720p, 1080p.
@@ -2013,10 +2045,14 @@ declare module "@oomol-lab/connector" {
         /**
          * The AI model to use for video generation.
          *
-         * * `default`: uses our currently recommended model for general use. For paid tiers, defaults to `kling-3.0`. For free tiers, it defaults to `ltx-2.5`.
+         * * `default`: Magic Hour chooses a model based on the account tier, resolution and duration.
          * * `gemini-omni-1.1`: Best for precise short clips, first/last frames, and high-resolution output.
+         * * `gemini-omni-1.2`: Clips up to 15 seconds with reference media and optional audio.
+         * * `happywan`: Clips up to 45 seconds with audio and an optional end frame.
          * * `kling-2.6`: Best for action, motion blur, and controlled camera moves.
          * * `kling-3.0`: Best for cinematic stories, references, and optional audio.
+         * * `kling-4.0`: Use image or video references and optional audio.
+         * * `kling-4.5-preview`: Create clips up to 45 seconds with optional dialogue, music and sound effects.
          * * `ltx-2.5`: Fastest for general scenes, long clips, audio, and rapid iteration.
          * * `minimax-h3`: Great for reference-driven clips with native audio and longer durations.
          * * `seedance-1.5`: Best for smooth, consistent motion with an end frame.
@@ -2031,14 +2067,18 @@ declare module "@oomol-lab/connector" {
          *
          * If you specify the deprecated model value that includes the `-audio` suffix, this will be the same as included `audio` as `true`.
          */
-        model?: "default" | "minimax-h3" | "kling-3.0" | "ltx-2.5" | "wan-2.2" | "seedance-2.5" | "wan-3.0" | "seedance-2.0-mini" | "veo3.1" | "veo3.1-lite" | "seedance-2.0" | "kling-2.6" | "gemini-omni-1.1" | "seedance-2.0-fast" | "seedance-1.5" | "sora-2" | "ltx-2.3" | "ltx-2" | "kling-2.5" | "kling-1.6" | "seedance" | "kling-2.5-audio" | "veo3.1-audio";
+        model?: "default" | "minimax-h3" | "kling-4.5-preview" | "kling-4.0" | "kling-3.0" | "ltx-2.5" | "wan-2.2" | "seedance-2.5" | "wan-3.0" | "happywan" | "seedance-2.0-mini" | "veo3.1" | "veo3.1-lite" | "seedance-2.0" | "kling-2.6" | "gemini-omni-1.2" | "gemini-omni-1.1" | "seedance-2.0-fast" | "seedance-1.5" | "sora-2" | "ltx-2.3" | "ltx-2" | "kling-2.5" | "kling-1.6" | "seedance" | "kling-2.5-audio" | "veo3.1-audio";
         /**
          * Whether to include audio in the video. Defaults to `false` if not specified.
          *
          * Audio support varies by model:
          * * **`gemini-omni-1.1`**: Not supported
+         * * **`gemini-omni-1.2`**: Toggle-able: no additional credits for audio
+         * * **`happywan`**: Toggle-able: no additional credits for audio
          * * **`kling-2.6`**: Not supported
          * * **`kling-3.0`**: Toggle-able: audio adds extra credits when enabled
+         * * **`kling-4.0`**: Toggle-able: no additional credits for audio
+         * * **`kling-4.5-preview`**: Toggle-able: no additional credits for audio
          * * **`ltx-2.5`**: Toggle-able: no additional credits for audio
          * * **`minimax-h3`**: Toggle-able: no additional credits for audio
          * * **`seedance-1.5`**: Toggle-able: audio adds extra credits when enabled
@@ -2068,7 +2108,10 @@ declare module "@oomol-lab/connector" {
          *
          * Supported models and reference media:
          * * **`gemini-omni-1.1`**: Supports images, videos. Up to 13 references.
+         * * **`gemini-omni-1.2`**: Supports images, videos. Up to 10 references.
+         * * **`happywan`**: Supports images, videos, audio. Up to 10 references.
          * * **`kling-3.0`**: Supports images, videos.
+         * * **`kling-4.0`**: Supports images, videos. Up to 10 references.
          * * **`minimax-h3`**: Supports images, videos, audio.
          * * **`seedance-2.0`**: Supports images, videos, audio.
          * * **`seedance-2.0-fast`**: Supports images, videos, audio.

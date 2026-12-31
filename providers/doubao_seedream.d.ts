@@ -13,7 +13,7 @@ declare module "@oomol-lab/connector" {
         /**
          * Generation or editing instructions; optional for automatic layer decomposition. Coordinates and marks can identify editing regions.
          * @minLength 1
-         * @maxLength 1000
+         * @maxLength 5000
          */
         prompt?: string;
         /**

@@ -600,7 +600,7 @@ declare module "@oomol-lab/connector" {
     /** Search Google Docs files with filters such as query text, dates, starred state, trash state, or shared-drive visibility. */
     "googledocs.search_documents": {
       input: {
-        /** A Google Drive query string to filter results (e.g., 'name contains "Report"'). */
+        /** Use a Google Drive query expression, for example fullText contains '"hello world"'. See https://developers.google.com/workspace/drive/api/guides/search-files */
         query?: string;
         /** A comma-separated list of fields to sort results by (e.g., 'modifiedTime desc'). */
         order_by?: string;

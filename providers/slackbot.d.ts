@@ -518,6 +518,8 @@ declare module "@oomol-lab/connector" {
     /** List Slack public channels visible to the connected Slack identity. */
     "slackbot.list_channels": {
       input: {
+        /** The Slack pagination cursor from the previous page. */
+        cursor?: string;
         /**
          * The maximum number of channels to return.
          * @minimum 1
@@ -526,6 +528,8 @@ declare module "@oomol-lab/connector" {
         limit?: number;
       };
       output: {
+        /** The cursor for the next page. */
+        nextCursor: string | null;
         /** The list of Slack channels. */
         channels: Array<{
           /** The unique identifier of the channel. */

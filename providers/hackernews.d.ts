@@ -181,7 +181,7 @@ declare module "@oomol-lab/connector" {
           /** The username of the post author. */
           author: string;
           /** The number of points. */
-          points?: number;
+          points?: number | null;
           /** The Algolia object ID. */
           objectID: string;
           /** The Hacker News story ID. */
@@ -212,6 +212,7 @@ declare module "@oomol-lab/connector" {
         nbPages: number;
         /** The number of hits per page. */
         hitsPerPage: number;
+        [key: string]: unknown;
       };
     };
     /** Get the current largest Hacker News item ID. */
@@ -354,7 +355,7 @@ declare module "@oomol-lab/connector" {
           /** The username of the post author. */
           author: string;
           /** The number of points. */
-          points?: number;
+          points?: number | null;
           /** The Algolia object ID. */
           objectID: string;
           /** The Hacker News story ID. */
@@ -387,6 +388,7 @@ declare module "@oomol-lab/connector" {
         hitsPerPage: number;
         /** The search query that was executed. */
         query: string;
+        [key: string]: unknown;
       };
     };
   }

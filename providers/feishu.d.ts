@@ -4003,6 +4003,13 @@ declare module "@oomol-lab/connector" {
           content?: string;
           /** The Feishu URL for the document. */
           url?: string;
+          /** Spreadsheets embedded in the returned content. */
+          embeddedSheets?: Array<{
+            /** Workbook ID for get_workbook or get_cells. */
+            spreadsheetId: string;
+            /** Sub-sheet ID for get_cells. */
+            sheetId: string;
+          }>;
           [key: string]: unknown;
         };
       };
@@ -4715,39 +4722,7 @@ declare module "@oomol-lab/connector" {
     };
     /** Read one or more A1 ranges with values, formulas, and optional styles. */
     "feishu.get_cells": {
-      input: {
-        /**
-         * The spreadsheet token from a Feishu Sheets URL.
-         * @minLength 1
-         */
-        spreadsheetToken: string;
-        /**
-         * The sub-sheet ID returned by get_workbook.
-         * @minLength 1
-         */
-        sheetId?: string;
-        /**
-         * The sub-sheet display name.
-         * @minLength 1
-         */
-        sheetName?: string;
-        /**
-         * The A1 ranges to read.
-         * @minItems 1
-         */
-        ranges: Array<string>;
-        /** Whether to include cell styles. */
-        includeStyles?: boolean;
-        /** Whether values should be rendered as formulas. */
-        renderFormulas?: boolean;
-        /** Whether hidden rows and columns should be skipped. */
-        skipHidden?: boolean;
-        /**
-         * The maximum response character count.
-         * @exclusiveMinimum 0
-         */
-        maxCharacters?: number;
-      };
+      input: Record<string, unknown>;
       output: {
         /** The raw Sheets object returned by Feishu. */
         result: Record<string, unknown>;
@@ -5869,13 +5844,7 @@ declare module "@oomol-lab/connector" {
     };
     /** Get workbook structure and metadata, including all sub-sheets. */
     "feishu.get_workbook": {
-      input: {
-        /**
-         * The spreadsheet token from a Feishu Sheets URL.
-         * @minLength 1
-         */
-        spreadsheetToken: string;
-      };
+      input: Record<string, unknown>;
       output: {
         /** The raw Sheets object returned by Feishu. */
         workbook: Record<string, unknown>;

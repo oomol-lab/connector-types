@@ -210,7 +210,7 @@ declare module "@oomol-lab/connector" {
         data: Record<string, unknown>;
       };
     };
-    /** Get detailed information for up to 50 Shopee orders from one shop. */
+    /** Get details for up to 50 orders from one Shopee shop. Buyer information may be masked even on success if the app lacks access to buyer data. */
     "shopee.get_orders": {
       input: {
         /**
@@ -687,7 +687,7 @@ declare module "@oomol-lab/connector" {
            */
           modelId?: number;
           /**
-           * The new original price in the shop currency.
+           * The new original price in the seller pricing currency for this shop, which may differ from the buyer currency.
            * @exclusiveMinimum 0
            */
           originalPrice: number;
@@ -758,6 +758,8 @@ declare module "@oomol-lab/connector" {
         scene?: "normal" | "desc";
         /** The requested image ratio for eligible sellers. */
         ratio?: "1:1" | "3:4";
+        /** Processing for standard 1:1 product images. Defaults to padding to preserve the full image. Shopee may fall back to padding when crop is requested. */
+        procMode?: "padding" | "crop";
       };
       output: {
         /** The Shopee request ID used for upstream error tracking. */

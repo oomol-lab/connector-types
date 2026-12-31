@@ -293,7 +293,7 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
-    /** Search Lacuna's machine-learning research map for papers, research directions, authors, venues, institutions, or generated hypotheses. */
+    /** Search Lacuna's machine-learning research map for papers, research directions, authors, venues, institutions, resources, benchmarks, or generated hypotheses. */
     "lacuna.search": {
       input: {
         /**
@@ -302,7 +302,7 @@ declare module "@oomol-lab/connector" {
          */
         query: string;
         /** The entity type to search, including official aliases. */
-        searchType?: "all" | "paper" | "papers" | "cluster" | "clusters" | "direction" | "directions" | "author" | "authors" | "institution" | "institutions" | "venue" | "venues" | "hypothesis" | "hypotheses" | "proposal" | "proposals";
+        searchType?: "all" | "resource" | "benchmark" | "paper" | "papers" | "cluster" | "clusters" | "direction" | "directions" | "author" | "authors" | "institution" | "institutions" | "venue" | "venues" | "hypothesis" | "hypotheses" | "proposal" | "proposals";
         /**
          * The maximum number of results to return.
          * @minimum 1
@@ -334,7 +334,7 @@ declare module "@oomol-lab/connector" {
         /** The Lacuna ranking profile. */
         rankingProfile?: "default" | "lexical" | "semantic" | "bm25" | "bm25_title_abstract";
         /**
-         * Optional comma-separated lexical fields with optional weights, such as title^4,abstract. Each field must exist on the searched type: title (paper, cluster, venue, hypothesis), abstract/summary/concepts (paper), name (author, institution, venue), top_names (cluster, hypothesis), venue (paper, venue).
+         * Optional comma-separated lexical fields with optional weights, such as title^4,abstract. Each field must exist on the searched type: title (paper, cluster, venue, hypothesis, resource, benchmark), abstract/summary/concepts (paper), name (author, institution, venue), top_names (cluster, hypothesis), venue (paper, venue).
          * @minLength 1
          */
         fields?: string;
@@ -343,16 +343,20 @@ declare module "@oomol-lab/connector" {
         /** The normalized search query. */
         query: string;
         /** The normalized entity type applied by Lacuna. */
-        type_filter?: "all" | "paper" | "cluster" | "author" | "institution" | "venue" | "hypothesis";
+        type_filter?: "all" | "resource" | "benchmark" | "paper" | "cluster" | "author" | "institution" | "venue" | "hypothesis";
         /**
          * The total number of matching Lacuna entities.
          * @minimum 0
          */
         total_results: number;
+        /** The entity type whose name or title matched the query exactly, when present. */
+        exact_match_type?: string;
+        /** Whether the results only partially match the query, when present. */
+        partial_match?: boolean;
         /** The matching Lacuna entities. */
         results: Array<{
-          /** The Lacuna entity type. */
-          type: "paper" | "cluster" | "direction" | "author" | "institution" | "venue" | "hypothesis";
+          /** The Lacuna entity type of the search result. */
+          type: "paper" | "cluster" | "direction" | "author" | "institution" | "venue" | "hypothesis" | "resource" | "benchmark";
           /**
            * The Lacuna entity identifier.
            * @minLength 1
@@ -361,16 +365,16 @@ declare module "@oomol-lab/connector" {
           /** The relevance score reported by Lacuna. */
           score: number;
           /**
-           * The canonical Lacuna page URL for the entity.
+           * The canonical Lacuna page URL for the entity. Resource results link to the external repository, dataset, or model page and carry the Lacuna page in context_url.
            * @format uri
            */
           url: string;
-          /** The paper, direction, venue, or hypothesis title when present. */
+          /** The paper, direction, venue, hypothesis, resource, or benchmark title when present. */
           title?: string;
-          /** The author or institution name when present. */
+          /** The author, institution, venue, or benchmark name when present. */
           name?: string;
           /** The publication year when present. */
-          year?: number;
+          year?: number | null;
           [key: string]: unknown;
         }>;
         [key: string]: unknown;

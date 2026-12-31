@@ -122,6 +122,34 @@ declare module "@oomol-lab/connector" {
         data: Record<string, unknown> | null;
       };
     };
+    /** List recording metadata and audio URLs for a Quo call, oldest segment first. */
+    "quo.get_call_recordings": {
+      input: {
+        /**
+         * Quo call ID.
+         * @minLength 1
+         */
+        callId: string;
+      };
+      output: {
+        /** Recording segments in chronological order. */
+        data: Array<Record<string, unknown>>;
+      };
+    };
+    /** Read voicemail metadata and the transcript for a call. Quo voicemail error 1200404 returns null data. */
+    "quo.get_call_voicemail": {
+      input: {
+        /**
+         * Quo call ID.
+         * @minLength 1
+         */
+        callId: string;
+      };
+      output: {
+        /** Raw Quo record returned by the API. */
+        data: Record<string, unknown> | null;
+      };
+    };
     /** Get details for a Quo contact by ID. */
     "quo.get_contact": {
       input: {
@@ -178,6 +206,58 @@ declare module "@oomol-lab/connector" {
         data: Record<string, unknown>;
       };
     };
+    /** List calls between a Quo phone number and one external participant. */
+    "quo.list_calls": {
+      input: {
+        /**
+         * Quo phone number ID.
+         * @minLength 1
+         */
+        phoneNumberId: string;
+        /**
+         * External participant in E.164 format.
+         * @minItems 1
+         * @maxItems 1
+         */
+        participants: Array<string>;
+        /**
+         * Quo user ID. Defaults to the workspace owner.
+         * @minLength 1
+         */
+        userId?: string;
+        /**
+         * Only include calls created after this timestamp.
+         * @format date-time
+         */
+        createdAfter?: string;
+        /**
+         * Only include calls created before this timestamp.
+         * @format date-time
+         */
+        createdBefore?: string;
+        /**
+         * Maximum calls per page.
+         * @minimum 1
+         * @maximum 100
+         * @default 10
+         */
+        maxResults?: number;
+        /**
+         * Opaque page token returned by Quo.
+         * @minLength 1
+         */
+        pageToken?: string;
+      };
+      output: {
+        /** Records returned by Quo. */
+        data: Array<Record<string, unknown>>;
+        /**
+         * Token for the next page when available.
+         * @minLength 1
+         */
+        nextPageToken?: string | null;
+      };
+    };
     /** List contacts in the connected Quo workspace with optional filters. */
     "quo.list_contacts": {
       input: {
@@ -195,6 +275,65 @@ declare module "@oomol-lab/connector" {
          * Maximum number of contacts to return per page.
          * @minimum 1
          * @maximum 50
+         */
+        maxResults?: number;
+        /**
+         * Opaque page token returned by Quo.
+         * @minLength 1
+         */
+        pageToken?: string;
+      };
+      output: {
+        /** Records returned by Quo. */
+        data: Array<Record<string, unknown>>;
+        /**
+         * Token for the next page when available.
+         * @minLength 1
+         */
+        nextPageToken?: string | null;
+      };
+    };
+    /** List accessible Quo conversations, including unknown callers, with pagination and an update-time filter. */
+    "quo.list_conversations": {
+      input: {
+        /**
+         * Quo phone number IDs or E.164 numbers.
+         * @minItems 1
+         * @maxItems 100
+         */
+        phoneNumbers?: Array<string>;
+        /**
+         * Quo user ID.
+         * @minLength 1
+         */
+        userId?: string;
+        /**
+         * Only include conversations created after this timestamp.
+         * @format date-time
+         */
+        createdAfter?: string;
+        /**
+         * Only include conversations created before this timestamp.
+         * @format date-time
+         */
+        createdBefore?: string;
+        /**
+         * Only include conversations updated before this timestamp.
+         * @format date-time
+         */
+        updatedBefore?: string;
+        /** Exclude inactive conversations. */
+        excludeInactive?: boolean;
+        /**
+         * Only include conversations updated after this timestamp.
+         * @format date-time
+         */
+        updatedAfter?: string;
+        /**
+         * Maximum conversations per page.
+         * @minimum 1
+         * @maximum 100
+         * @default 10
          */
         maxResults?: number;
         /**

@@ -3,7 +3,7 @@ import "@oomol-lab/connector";
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
     /** Look up SP advertising campaigns, ad groups and activity for an ASIN. */
-    "sellersprite_mcp.ads.insights.lookup": {
+    "sellersprite_mcp.ads_insights_lookup": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -55,7 +55,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read product bullet points and main images. */
-    "sellersprite_mcp.asin.content.list": {
+    "sellersprite_mcp.asin_content_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -71,7 +71,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read monthly search-volume trends for an ASIN’s leading traffic keywords. */
-    "sellersprite_mcp.asin.coreKeyword.trend": {
+    "sellersprite_mcp.asin_coreKeyword_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -100,7 +100,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read product details for up to 20 ASINs. */
-    "sellersprite_mcp.asin.detail": {
+    "sellersprite_mcp.asin_detail": {
       input: {
         /**
          * ASINs to query, from 1 to 20 unique values.
@@ -112,9 +112,9 @@ declare module "@oomol-lab/connector" {
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
         /**
          * Select response fields without changing supplier cost. Omit or pass an empty list for the default fields.
-         * @maxItems 20
+         * @maxItems 45
          */
-        includeFields?: Array<"asin" | "marketplace" | "title" | "brand" | "categoryId" | "categoryPath" | "price" | "currency" | "rating" | "reviewCount" | "totalReview" | "bsr" | "seller" | "fulfillment" | "parentAsin" | "dimensions" | "weight" | "availableDate" | "recordUpdatedAt" | "variationList">;
+        includeFields?: Array<"asin" | "marketplace" | "title" | "brand" | "categoryId" | "categoryPath" | "price" | "currency" | "rating" | "reviewCount" | "totalReview" | "bsr" | "seller" | "fulfillment" | "parentAsin" | "dimensions" | "weight" | "availableDate" | "recordUpdatedAt" | "variationList" | "highlight" | "monthlySales" | "monthlySalesScope" | "monthlyRevenue" | "imageUrl" | "zoomImageUrl" | "bullets" | "overviews" | "badges" | "lqs" | "coupon" | "subcategories" | "asinUrl" | "brandUrl" | "bsrId" | "bsrLabel" | "firstRatingDate" | "primePrice" | "deliveryPrice" | "questions" | "variantRatings" | "variantReviews" | "sellers" | "skuList" | "createdTime">;
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
@@ -122,12 +122,14 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Find Amazon products by keyword, category, brand, sales and price. */
-    "sellersprite_mcp.asin.list": {
+    "sellersprite_mcp.asin_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
         /** Product title keyword. */
         keyword?: string;
+        /** Title matching: PHRASE requires all words (default), FUZZY any word, EXACT the contiguous phrase. */
+        matchType?: "PHRASE" | "FUZZY" | "EXACT";
         /**
          * Filter to up to 40 ASINs.
          * @maxItems 40
@@ -135,6 +137,15 @@ declare module "@oomol-lab/connector" {
         asins?: Array<string>;
         /** Category node ID. */
         categoryId?: string;
+        /** Filter by the last subcategory node in categoryId. Requires categoryId when true. */
+        filterSub?: boolean;
+        /** Subcategory BSR range. Lower ranks come first. */
+        subBsr?: {
+          /** Minimum rank. */
+          min?: number;
+          /** Maximum rank. */
+          max?: number;
+        };
         /** True searches only this category; otherwise includes subcategories. */
         categoryIdExact?: boolean;
         /**
@@ -164,7 +175,7 @@ declare module "@oomol-lab/connector" {
         sellerExclude?: Array<string>;
         /**
          * Exclude matching product title keywords.
-         * @maxItems 20
+         * @maxItems 100
          */
         excludeKeywords?: Array<string>;
         /**
@@ -202,8 +213,8 @@ declare module "@oomol-lab/connector" {
           /** Maximum value. */
           max?: number;
         };
-        /** Monthly synchronized review count range. Filters monthlyReviewCount, not childReviewCount. */
-        monthlyReviewCount?: {
+        /** Filter by the number of ratings. Written reviews and child ASIN ratings are counted separately. */
+        reviewCount?: {
           /** Minimum value. */
           min?: number;
           /** Maximum value. */
@@ -307,6 +318,18 @@ declare module "@oomol-lab/connector" {
           /** Maximum value. */
           max?: number;
         };
+        /**
+         * Marketplace-specific product size tiers, such as SS or LS in the US.
+         * @maxItems 20
+         */
+        dimensionType?: Array<string>;
+        /**
+         * Package size tiers returned by pkgDimensionType, such as STANDARD.
+         * @maxItems 20
+         */
+        pkgDimensionType?: Array<string>;
+        /** Unit for the weight filter, default g. */
+        weightUnit?: "g" | "kg" | "ounces" | "pounds";
         /** Weight filter. */
         weight?: {
           /** Minimum value. */
@@ -349,6 +372,11 @@ declare module "@oomol-lab/connector" {
           /** Maximum value. */
           max?: number;
         };
+        /**
+         * Only include products launched within this many months. Can be combined with launch date filters.
+         * @minimum 1
+         */
+        availableMonth?: number;
         /** Listing date lower bound (yyyy-MM-dd). */
         launchDateFrom?: string;
         /** Listing date upper bound (yyyy-MM-dd). */
@@ -357,16 +385,22 @@ declare module "@oomol-lab/connector" {
         firstReviewDateFrom?: string;
         /** First review date upper bound (yyyy-MM-dd). */
         firstReviewDateTo?: string;
-        /** Product tag filter. */
-        productTags?: Array<string>;
+        /**
+         * Product tags. NewRelease applies only to the US marketplace.
+         * @maxItems 5
+         */
+        productTags?: Array<"BestSeller" | "AmazonChoice" | "NewRelease" | "A+" | "NonA+">;
         /** Main image/video flag filter. */
         mainImage?: boolean;
         /** True selects each parent's best-selling variant; false excludes it. Omit for all rows. Ignored when asins is supplied so every requested ASIN can be returned. */
         bestSellingVariant?: boolean;
         /** Fulfillment method filter. */
         fulfillment?: Array<"FBA" | "FBM">;
-        /** Seller country or region codes. */
-        sellerNation?: Array<string>;
+        /**
+         * Seller country or region codes.
+         * @maxItems 17
+         */
+        sellerNation?: Array<"CN" | "HK" | "US" | "JP" | "GB" | "DE" | "FR" | "IT" | "ES" | "CA" | "IN" | "TR" | "TW" | "MX" | "AU" | "AE" | "BR">;
         /** Seller type filter. */
         sellerType?: Array<"AMAZON" | "THIRD_PARTY">;
         /** Page window. Request additional pages only when the requested result count or explicit export requires them. */
@@ -384,23 +418,23 @@ declare module "@oomol-lab/connector" {
            */
           size?: number;
         };
-        /** Sort field: total_amount for revenue, total_units for sales, impression or conversion_rate. Default total_amount descending. */
-        orderField?: "total_amount" | "total_units" | "impression" | "conversion_rate";
+        /** Sort by revenue (total_amount) descending by default. Use bsr with desc=false for best ranks first. */
+        orderField?: "total_amount" | "total_units" | "impression" | "conversion_rate" | "total_units_growth" | "total_amount_growth" | "bsr" | "bsr_rank_cv" | "bsr_rank_cr" | "reviews_increasement" | "available_date" | "price" | "reviews" | "rating" | "reviews_rate" | "profit" | "questions";
         /** Sort descending, default true. */
         desc?: boolean;
         /**
-         * Output fields only; asin is always returned. Default fields include title, brand, price, currency, BSR, rating, monthlyReviewCount, monthlySales, monthlyRevenue, fulfillment, sellerName, sellerNation, badges, parent, bestSellingVariant and availableDate. Request childReviewCount, amzUnit, variations, lqs, profit, fba, questions or coupon explicitly.
-         * @maxItems 30
+         * Select output fields. ASIN is always returned. Explicitly request childReviewCount, totalReview, amzUnit, variations, lqs, profit, questions, coupon, pkgVolumeWeights, dimensions or weight when needed.
+         * @maxItems 55
          */
-        includeFields?: Array<"asin" | "title" | "brand" | "price" | "currency" | "bsr" | "rating" | "monthlyReviewCount" | "childReviewCount" | "monthlySales" | "monthlySalesScope" | "monthlyRevenue" | "fulfillment" | "sellerName" | "sellerNation" | "badges" | "amzUnit" | "variations" | "lqs" | "profit" | "fba" | "questions" | "coupon" | "parent" | "bestSellingVariant" | "availableDate" | "pkgDimensions" | "pkgDimensionType" | "pkgWeight" | "pkgVolumeWeights">;
+        includeFields?: Array<"asin" | "title" | "brand" | "price" | "currency" | "bsr" | "rating" | "reviewCount" | "childReviewCount" | "monthlySales" | "monthlySalesScope" | "monthlyRevenue" | "fulfillment" | "sellerName" | "sellerNation" | "badges" | "amzUnit" | "variations" | "lqs" | "profit" | "fba" | "questions" | "coupon" | "parent" | "bestSellingVariant" | "availableDate" | "pkgDimensions" | "pkgDimensionType" | "pkgWeight" | "pkgVolumeWeights" | "highlight" | "imageUrl" | "totalReview" | "salesGrowth" | "sellerId" | "dimensions" | "weight" | "brandUrl" | "nodeIdPath" | "nodeLabelPath" | "bsrId" | "bsrCv" | "bsrCr" | "amzUnitDate" | "amzSales" | "averagePrice" | "primePrice" | "ratingsCv" | "ratingDelta" | "ratingsRate" | "sellers" | "sku" | "dimensionsType" | "deliveryPrice" | "subcategories">;
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
         result: unknown;
       };
     };
-    /** Read recent daily sales and BSR estimates for an ASIN. */
-    "sellersprite_mcp.asin.prediction.sales": {
+    /** Read daily and monthly sales, revenue, price and BSR estimates for an ASIN. */
+    "sellersprite_mcp.asin_prediction_sales": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -410,9 +444,9 @@ declare module "@oomol-lab/connector" {
          */
         asin: string;
         /**
-         * Number of recent estimated days, default 27, from 1 to 65. Ends on the latest estimated day.
+         * Recent days including today. Omit for 14 calendar months starting on the first day of the month 13 months ago.
          * @minimum 1
-         * @maximum 65
+         * @maximum 460
          */
         days?: number;
       };
@@ -422,7 +456,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Find products linked through purchases, browsing and advertising. */
-    "sellersprite_mcp.asin.related.list": {
+    "sellersprite_mcp.asin_related_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -457,21 +491,21 @@ declare module "@oomol-lab/connector" {
         desc?: boolean;
         /**
          * Select response fields without changing supplier cost. Omit or pass an empty list for the default fields.
-         * @maxItems 13
+         * @maxItems 14
          */
-        includeFields?: Array<"asin" | "title" | "brand" | "price" | "currency" | "rating" | "reviewCount" | "monthlySales" | "relations" | "pkgDimensions" | "pkgDimensionType" | "pkgWeight" | "pkgVolumeWeights">;
+        includeFields?: Array<"asin" | "title" | "brand" | "price" | "currency" | "rating" | "reviewCount" | "monthlySales" | "relations" | "pkgDimensions" | "pkgDimensionType" | "pkgWeight" | "pkgVolumeWeights" | "highlight">;
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
         result: unknown;
       };
     };
-    /** Read up to 100 product reviews with rating, media and SKU filters. */
-    "sellersprite_mcp.asin.review.list": {
+    /** Read a page of product reviews from the current snapshot and start a background refresh. */
+    "sellersprite_mcp.asin_review_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Parent or child ASIN. Reviews are normalized to the parent, not isolated to the requested child. */
+        /** Parent or child ASIN. */
         asin: string;
         /**
          * Exact star ratings to include; omit for all ratings.
@@ -481,28 +515,33 @@ declare module "@oomol-lab/connector" {
         star?: Array<1 | 2 | 3 | 4 | 5>;
         /** True selects reviews with images or video; false selects reviews without either. Omit for both. */
         hasMedia?: boolean;
-        /** Sort order, default DATE_DESC. */
-        sort?: "DATE_DESC" | "DATE_ASC" | "STAR_DESC" | "STAR_ASC" | "HELPFUL_DESC" | "HELPFUL_ASC";
-        /** Case-insensitive substring filter on review SKU values, for example Silver or Color: Silver. Omit for all SKUs. */
-        sku?: string;
         /**
-         * Number of reviews to return, default and maximum 100.
+         * One-based page number, default 1.
+         * @minimum 1
+         */
+        page?: number;
+        /**
+         * Reviews per page, default and maximum 100.
          * @minimum 1
          * @maximum 100
          */
-        limit?: number;
+        size?: number;
+        /** Sort by rating, likes (default) or date. */
+        sortField?: "STAR" | "LIKES" | "DATE";
+        /** Sort direction, default DESC. */
+        sortOrder?: "ASC" | "DESC";
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
         result: unknown;
       };
     };
-    /** Read up to 500 product reviews. Extended retrieval may take about two minutes. */
-    "sellersprite_mcp.asin.review.list.extended": {
+    /** Read a larger page of reviews from the current snapshot and start a background refresh. Use only when extended coverage is requested. */
+    "sellersprite_mcp.asin_review_list_extended": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Parent or child ASIN. Reviews are normalized to the parent, not isolated to the requested child. */
+        /** Parent or child ASIN. */
         asin: string;
         /**
          * Exact star ratings to include; omit for all ratings.
@@ -512,16 +551,21 @@ declare module "@oomol-lab/connector" {
         star?: Array<1 | 2 | 3 | 4 | 5>;
         /** True selects reviews with images or video; false selects reviews without either. Omit for both. */
         hasMedia?: boolean;
-        /** Sort order, default DATE_DESC. */
-        sort?: "DATE_DESC" | "DATE_ASC" | "STAR_DESC" | "STAR_ASC" | "HELPFUL_DESC" | "HELPFUL_ASC";
-        /** Case-insensitive substring filter on review SKU values, for example Silver or Color: Silver. Omit for all SKUs. */
-        sku?: string;
         /**
-         * Number of reviews to return, default and maximum 500.
+         * One-based page number, default 1.
+         * @minimum 1
+         */
+        page?: number;
+        /**
+         * Reviews per page, default and maximum 500.
          * @minimum 1
          * @maximum 500
          */
-        limit?: number;
+        size?: number;
+        /** Sort by rating, likes (default) or date. */
+        sortField?: "STAR" | "LIKES" | "DATE";
+        /** Sort direction, default DESC. */
+        sortOrder?: "ASC" | "DESC";
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
@@ -529,7 +573,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Compare monthly parent and child ASIN sales, revenue and rank trends. */
-    "sellersprite_mcp.asin.sales.trend": {
+    "sellersprite_mcp.asin_sales_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -558,7 +602,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Estimate daily and monthly sales from a category and BSR rank. */
-    "sellersprite_mcp.bsr.prediction.sales": {
+    "sellersprite_mcp.bsr_prediction_sales": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -571,10 +615,10 @@ declare module "@oomol-lab/connector" {
          */
         bsr: number;
         /**
-         * Select response fields at the same cost. Defaults to marketplace/categoryId/bsr/estDailySales/estMonSales. Request rankSales, curveSales or linerParams explicitly.
-         * @maxItems 8
+         * Select response fields at the same cost. Defaults to marketplace, categoryId, categoryLabel, bsr, estDailySales, estMonSales and rankItems. Request rankSales, curveSales or linerParams explicitly.
+         * @maxItems 10
          */
-        includeFields?: Array<"marketplace" | "categoryId" | "bsr" | "estDailySales" | "estMonSales" | "rankSales" | "curveSales" | "linerParams">;
+        includeFields?: Array<"marketplace" | "categoryId" | "bsr" | "estDailySales" | "estMonSales" | "rankSales" | "curveSales" | "linerParams" | "categoryLabel" | "rankItems">;
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
@@ -598,7 +642,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Explore AI-extracted product attributes for a category. */
-    "sellersprite_mcp.category.ai.feature.list": {
+    "sellersprite_mcp.category_ai_feature_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -611,11 +655,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read category demand, search and purchase trends from Amazon Product Opportunity Explorer. */
-    "sellersprite_mcp.category.demand.report": {
+    "sellersprite_mcp.category_demand_report": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /** Statistics window in days: 7/30/90/365, default 365. */
         days?: 7 | 30 | 90 | 365;
@@ -626,11 +670,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Explore category keyword demand and 24-month search trends. */
-    "sellersprite_mcp.category.demand.trend": {
+    "sellersprite_mcp.category_demand_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /**
          * Sample size: 100/200/300/400/500, default 100.
@@ -661,11 +705,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read a category’s market report for the last 30 days or 24 months. */
-    "sellersprite_mcp.category.report.detail": {
+    "sellersprite_mcp.category_report_detail": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /** Report window: LAST_30_DAYS (default) or the complete LAST_24_MONTHS report. */
         dataRange?: "LAST_30_DAYS" | "LAST_24_MONTHS";
@@ -706,7 +750,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Find Amazon categories and their node paths. */
-    "sellersprite_mcp.category.search": {
+    "sellersprite_mcp.category_search": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -738,11 +782,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Filter and compare categories by market size, growth and competition. */
-    "sellersprite_mcp.category.stats.list": {
+    "sellersprite_mcp.category_stats_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /** Data window: LAST_30_DAYS (default) or LAST_24_MONTHS. */
         dataRange?: "LAST_30_DAYS" | "LAST_24_MONTHS";
@@ -758,8 +802,8 @@ declare module "@oomol-lab/connector" {
         sampleCount?: number;
         /** Seller country filter. */
         sellerNation?: string;
-        /** Upstream snake_case sort column, default total_sales. LAST_30_DAYS supports total_products/brands/sellers/total_sales/total_revenue/avg_sales/avg_revenue/avg_price/avg_reviews/avg_rating/avg_bsr/avg_volume/avg_weight/avg_profit/yoy_growth_rate/ranking/top_products/top3_avg_*\/top5_avg_*\/top10_avg_*\/l1|l3|l6|l12_new_avg_rating. LAST_24_MONTHS supports total_products/brands/sellers/total_sales/total_revenue/avg_sales/annual_growth_rate/yoy_growth_rate/avg_revenue/avg_price/weighted_avg_price/avg_bsr/avg_ratings/avg_rating/avg_volume/avg_weight/avg_profit/avg_sellers/ebc_ratio/amz_ratio/fba_ratio/fbm_ratio. */
-        orderField?: "total_products" | "brands" | "sellers" | "total_sales" | "total_revenue" | "avg_sales" | "avg_revenue" | "avg_price" | "avg_reviews" | "avg_rating" | "avg_bsr" | "avg_volume" | "avg_weight" | "avg_profit" | "yoy_growth_rate" | "ranking" | "top_products" | "top3_avg_bsr" | "top3_avg_sales" | "top3_avg_revenue" | "top5_avg_bsr" | "top5_avg_sales" | "top5_avg_revenue" | "top10_avg_bsr" | "top10_avg_sales" | "top10_avg_revenue" | "l1_new_avg_rating" | "l3_new_avg_rating" | "l6_new_avg_rating" | "l12_new_avg_rating" | "annual_growth_rate" | "weighted_avg_price" | "avg_ratings" | "avg_sellers" | "ebc_ratio" | "amz_ratio" | "fba_ratio" | "fbm_ratio";
+        /** Defaults to total_sales descending. LAST_30_DAYS only: avg_reviews, ranking, top_products, l1/l3/l6/l12_new_avg_rating, new_avg_*, new_count. LAST_24_MONTHS only: annual_growth_rate, weighted_avg_price, avg_ratings, top20_avg_*, new_total_sales, new_total_revenue, new_weighted_avg_price. Both windows support all other fields, including Top 3, 5 and 10 averages. */
+        orderField?: "total_products" | "brands" | "sellers" | "total_sales" | "total_revenue" | "avg_sales" | "avg_revenue" | "avg_price" | "avg_rating" | "avg_bsr" | "avg_volume" | "avg_weight" | "avg_profit" | "yoy_growth_rate" | "top3_avg_bsr" | "top3_avg_sales" | "top3_avg_revenue" | "top5_avg_bsr" | "top5_avg_sales" | "top5_avg_revenue" | "top10_avg_bsr" | "top10_avg_sales" | "top10_avg_revenue" | "avg_sellers" | "ebc_ratio" | "amz_ratio" | "fba_ratio" | "fbm_ratio" | "seller_ratio" | "brand_concentration" | "new_proportion" | "new_sales_ratio" | "product_concentration" | "seller_concentration" | "avg_reviews" | "ranking" | "top_products" | "l1_new_avg_rating" | "l3_new_avg_rating" | "l6_new_avg_rating" | "l12_new_avg_rating" | "new_avg_price" | "new_avg_revenue" | "new_avg_reviews" | "new_avg_sales" | "new_count" | "annual_growth_rate" | "weighted_avg_price" | "avg_ratings" | "top20_avg_bsr" | "top20_avg_sales" | "top20_avg_revenue" | "new_total_revenue" | "new_total_sales" | "new_weighted_avg_price";
         /** Sort descending, default true. */
         desc?: boolean;
         /** Page window. Request additional pages only when the requested result count or explicit export requires them. */
@@ -1047,11 +1091,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Rank leading products, brands or sellers within a category. */
-    "sellersprite_mcp.category.top.list": {
+    "sellersprite_mcp.category_top_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path. Top-level nodes use one segment. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path. Top-level nodes use one segment. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /** Ranking dimension. */
         dimension: "product" | "brand" | "seller";
@@ -1075,11 +1119,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Compare category distributions by sales, price, ratings, listing age and sellers. */
-    "sellersprite_mcp.category.trend": {
+    "sellersprite_mcp.category_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
-        /** Full colon-separated category path, for example 1055398:284507:289668:289719:3736921. Top-level nodes use one segment. Resolve deeper paths with category.search; short leaf IDs can silently return empty data. */
+        /** Full colon-separated category path, for example 1055398:284507:289668:289719:3736921. Top-level nodes use one segment. Resolve deeper paths with category_search; short leaf IDs can silently return empty data. */
         categoryId: string;
         /**
          * Distinct distribution metrics. Use ratingsCount or ratingValue for rating distributions; rating is unsupported.
@@ -1088,7 +1132,7 @@ declare module "@oomol-lab/connector" {
          */
         metrics: Array<"industrySales" | "shelfTime" | "shelfTrend" | "ratingsCount" | "ratingValue" | "price" | "sellerType" | "sellerNation" | "apVideo">;
         /**
-         * Archived month (yyyyMM), only when explicitly requested. Omit for latest available. Unavailable archives fail. industrySales only supports the latest window; use category.report.detail monthlyList for historical sales/revenue within 24 months.
+         * Archived month (yyyyMM), only when explicitly requested. Omit for latest available. Unavailable archives fail. industrySales only supports the latest window; use category_report_detail monthlyList for historical sales/revenue within 24 months.
          * @pattern ^\d{6}$
          */
         dataMonth?: string;
@@ -1109,7 +1153,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read historical prices, rankings, ratings and coupon data. */
-    "sellersprite_mcp.keepa.trend": {
+    "sellersprite_mcp.keepa_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1137,15 +1181,15 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Search ABA keyword rankings or look up rankings by ASIN. */
-    "sellersprite_mcp.keyword.aba.list": {
+    "sellersprite_mcp.keyword_aba_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace?: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
         /** Forward-query keyword filter. */
         keyword?: string;
         /**
-         * Reverse-query ASINs, up to 10.
-         * @maxItems 10
+         * Reverse-query ASINs, up to 20. Variants are not expanded.
+         * @maxItems 20
          */
         asins?: Array<string>;
         /** Optional ranking filter: 1 popular, 2 unusual movement, 3 continuous growth, 4 rapid rise, 5 potential, 6 long tail. Omit for all matches ordered by search-frequency rank. */
@@ -1248,6 +1292,10 @@ declare module "@oomol-lab/connector" {
         includeKeywords?: Array<string>;
         /** Search rank change since the previous period; positive for improvement and negative for decline. */
         rankGrowthValue?: number;
+        /** Sort forward or reverse ABA results by this metric. Omit for ascending search frequency rank. */
+        orderField?: "monopoly_click_rate" | "rankGrowthRate" | "rankGrowthValue" | "searchRank" | "searches";
+        /** Sort descending with orderField, default true. Use false for best ranks first. */
+        desc?: boolean;
         /** Page window. Request additional pages only when the requested result count or explicit export requires them. */
         page?: {
           /**
@@ -1270,7 +1318,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read ABA rank, search volume and top-three click and conversion share trends. */
-    "sellersprite_mcp.keyword.aba.trend": {
+    "sellersprite_mcp.keyword_aba_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1293,17 +1341,19 @@ declare module "@oomol-lab/connector" {
         result: unknown;
       };
     };
-    /** Find traffic keywords for up to 10 ASINs and compare their traffic shares. */
-    "sellersprite_mcp.keyword.asin.list": {
+    /** Find traffic keywords for up to 20 ASINs and compare their traffic shares. */
+    "sellersprite_mcp.keyword_asin_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
         /**
-         * ASIN set, from 1 to 10; deduplicated by the server.
+         * ASIN set, from 1 to 20; deduplicated by the server.
          * @minItems 1
-         * @maxItems 10
+         * @maxItems 20
          */
         asins: Array<string>;
+        /** Use the supplied ASINs (default), expand all sibling variants or select the best-selling variants. */
+        variationScope?: "CURRENT" | "ALL_VARIATIONS" | "BEST_SELLING_VARIATIONS";
         /**
          * LAST_30_DAYS (default) is rolling and forbids month. MONTH uses an archived calendar month; omit month for the latest archive.
          * @default "LAST_30_DAYS"
@@ -1320,8 +1370,8 @@ declare module "@oomol-lab/connector" {
          * @maxItems 16
          */
         trafficWordType?: Array<"ORGANIC" | "ADS" | "AMAZON_CHOICE" | "EDITORIAL_RECOMMENDATION" | "FOUR_STAR" | "HIGHLY_RATED" | "SPONSOR_BRAND" | "SPONSOR_VIDEO" | "PRIMARY" | "PRECISE" | "PRECISE_LONG_TAIL" | "EFFECTIVE" | "CONVERSION_EXCELLENT" | "CONVERSION_STABLE" | "CONVERSION_LOST" | "INVALID">;
-        /** Item sort field: searches for monthly estimated search volume or trafficShare for group traffic share (default descending). */
-        orderField?: "searches" | "trafficShare";
+        /** Sort traffic keywords by a metric such as trafficShare (default descending), searches or bid. */
+        orderField?: "searches" | "trafficShare" | "relationAsin" | "searchesRank" | "purchases" | "purchaseRate" | "spr" | "titleDensity" | "products" | "supplyDemandRatio" | "adProducts" | "monopolyClickRate" | "bid";
         /** Sort descending, default true. */
         orderDesc?: boolean;
         /** Page window. Request additional pages only when the requested result count or explicit export requires them. */
@@ -1352,7 +1402,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Compare search and purchase metrics for up to 20 keywords. */
-    "sellersprite_mcp.keyword.batch.info": {
+    "sellersprite_mcp.keyword_batch_info": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1378,7 +1428,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Analyze keyword advertising clicks, conversions, ACOS and CPA. */
-    "sellersprite_mcp.keyword.conversion.analysis": {
+    "sellersprite_mcp.keyword_conversion_analysis": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1524,7 +1574,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read Google Trends interest for a keyword on Web or Shopping. */
-    "sellersprite_mcp.keyword.google.trend": {
+    "sellersprite_mcp.keyword_google_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1546,7 +1596,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Expand a seed keyword and compare demand, competition and PPC bids. */
-    "sellersprite_mcp.keyword.related.list": {
+    "sellersprite_mcp.keyword_related_list": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";
@@ -1734,9 +1784,9 @@ declare module "@oomol-lab/connector" {
         desc?: boolean;
         /**
          * Output field selection. Omit or pass an empty list for defaults. Allowed fields are listed in items.enum.
-         * @maxItems 9
+         * @maxItems 41
          */
-        includeFields?: Array<"keyword" | "searchVolume" | "purchaseVolume" | "purchaseRate" | "competition" | "ppcBid" | "wordCount" | "spr" | "relevancy">;
+        includeFields?: Array<"keyword" | "searchVolume" | "purchaseVolume" | "purchaseRate" | "competition" | "ppcBid" | "wordCount" | "spr" | "relevancy" | "keywordCn" | "keywordJp" | "month" | "amazonChoice" | "titleDensity" | "supplyDemandRatio" | "avgPrice" | "avgRating" | "adProducts" | "monopolyClickRate" | "clicks" | "impressions" | "avgReviewCount" | "searchRank" | "searchWeeklyRank" | "searchesGrowth" | "yearlyGrowthRate" | "cvsShareRate" | "bidMin" | "bidMax" | "phrasePpc" | "minPhrasePpc" | "maxPhrasePpc" | "broadPpc" | "minBroadPpc" | "maxBroadPpc" | "exactPpc" | "minExactPpc" | "maxExactPpc" | "departments" | "trends" | "topAsins">;
       };
       output: {
         /** Structured upstream research data. Fields vary by tool; new fields are preserved. */
@@ -1744,7 +1794,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Read keyword search volume, purchase volume and conversion trends. */
-    "sellersprite_mcp.keyword.trend": {
+    "sellersprite_mcp.keyword_trend": {
       input: {
         /** Amazon marketplace code. */
         marketplace: "AE" | "AU" | "BR" | "CA" | "DE" | "ES" | "FR" | "IN" | "IT" | "JP" | "MX" | "UK" | "US";

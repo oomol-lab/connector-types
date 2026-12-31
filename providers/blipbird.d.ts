@@ -2,59 +2,8 @@ import "@oomol-lab/connector";
 
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
-    /** Add an X user to real-time Tweet monitoring. */
-    "twitterapi_io.add_monitored_tweet_user": {
-      input: {
-        /**
-         * The X screen name without the @ prefix.
-         * @minLength 1
-         */
-        xUserName: string;
-      };
-      output: {
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Add a Webhook/WebSocket tweet filter rule. */
-    "twitterapi_io.add_tweet_filter_rule": {
-      input: {
-        /**
-         * A custom tag that identifies the tweet filter rule.
-         * @minLength 1
-         * @maxLength 255
-         */
-        tag: string;
-        /**
-         * The Twitter search rule used to filter Tweets.
-         * @minLength 1
-         * @maxLength 255
-         */
-        value: string;
-        /**
-         * The interval, in seconds, used to check matching Tweets.
-         * @minimum 0.05
-         * @maximum 86400
-         */
-        intervalSeconds: number;
-      };
-      output: {
-        /** The ID of the added tweet filter rule. */
-        rule_id?: string;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
     /** Run an advanced Twitter search query. */
-    "twitterapi_io.advanced_search_tweets": {
+    "blipbird.advanced_search_tweets": {
       input: {
         /**
          * The advanced search query.
@@ -105,7 +54,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -113,6 +62,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -149,11 +100,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -161,6 +112,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -170,11 +123,12 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve multiple X user profiles by user ID. */
-    "twitterapi_io.batch_get_users": {
+    "blipbird.batch_get_users": {
       input: {
         /**
          * The X user IDs to retrieve.
          * @minItems 1
+         * @maxItems 100
          */
         userIds: Array<string>;
       };
@@ -187,6 +141,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -227,6 +183,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -236,7 +194,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Check whether one X user follows or is followed by another user. */
-    "twitterapi_io.check_follow_relationship": {
+    "blipbird.check_follow_relationship": {
       input: {
         /**
          * The source user's screen name.
@@ -257,6 +215,8 @@ declare module "@oomol-lab/connector" {
           /** Whether the source user is followed by the target user. */
           followed_by?: boolean;
         };
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -265,44 +225,28 @@ declare module "@oomol-lab/connector" {
         msg?: string;
       };
     };
-    /** Delete a Webhook/WebSocket tweet filter rule. */
-    "twitterapi_io.delete_tweet_filter_rule": {
-      input: {
-        /**
-         * The twitterapi.io tweet filter rule ID.
-         * @minLength 1
-         */
-        ruleId: string;
-      };
-      output: {
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Retrieve twitterapi.io account credit information for the API key. */
-    "twitterapi_io.get_account_info": {
+    /** Retrieve Blipbird account credit information for the API key. */
+    "blipbird.get_account_info": {
       input: Record<string, never>;
       output: {
-        /** The remaining recharge credits for the API key. */
+        /** Balance in credits (100,000 credits per USD). */
         recharge_credits?: number;
       };
     };
     /** Retrieve an X article by Tweet ID. */
-    "twitterapi_io.get_article": {
+    "blipbird.get_article": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
       };
       output: {
-        /** Additional upstream fields returned by twitterapi.io. */
+        /** Additional upstream fields returned by Blipbird. */
         article?: Record<string, unknown>;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -312,7 +256,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve information about an X Community. */
-    "twitterapi_io.get_community_info": {
+    "blipbird.get_community_info": {
       input: {
         /**
          * The X Community ID.
@@ -321,8 +265,10 @@ declare module "@oomol-lab/connector" {
         communityId: string;
       };
       output: {
-        /** Additional upstream fields returned by twitterapi.io. */
+        /** Additional upstream fields returned by Blipbird. */
         community_info?: Record<string, unknown>;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -332,7 +278,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve members of an X Community. */
-    "twitterapi_io.get_community_members": {
+    "blipbird.get_community_members": {
       input: {
         /**
          * The X Community ID.
@@ -351,6 +297,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -391,6 +339,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -400,7 +350,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve moderators of an X Community. */
-    "twitterapi_io.get_community_moderators": {
+    "blipbird.get_community_moderators": {
       input: {
         /**
          * The X Community ID.
@@ -419,6 +369,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -459,6 +411,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -468,7 +422,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve Tweets from an X Community. */
-    "twitterapi_io.get_community_tweets": {
+    "blipbird.get_community_tweets": {
       input: {
         /**
          * The X Community ID.
@@ -517,7 +471,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -525,6 +479,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -561,11 +517,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -573,6 +529,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -582,7 +540,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve followers of an X List. */
-    "twitterapi_io.get_list_followers": {
+    "blipbird.get_list_followers": {
       input: {
         /**
          * The X List ID.
@@ -601,6 +559,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -641,6 +601,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -650,7 +612,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve members of an X List. */
-    "twitterapi_io.get_list_members": {
+    "blipbird.get_list_members": {
       input: {
         /**
          * The X List ID.
@@ -669,6 +631,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -709,6 +673,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -718,7 +684,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve timeline Tweets from an X List. */
-    "twitterapi_io.get_list_timeline": {
+    "blipbird.get_list_timeline": {
       input: {
         /**
          * The X List ID.
@@ -767,7 +733,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -775,6 +741,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -811,11 +779,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -823,6 +791,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -832,7 +802,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve Tweets from an X List. */
-    "twitterapi_io.get_list_tweets": {
+    "blipbird.get_list_tweets": {
       input: {
         /**
          * The X List ID.
@@ -887,7 +857,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -895,6 +865,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -931,11 +903,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -943,26 +915,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Retrieve details for an X Space. */
-    "twitterapi_io.get_space": {
-      input: {
-        /**
-         * The X Space ID.
-         * @minLength 1
-         */
-        spaceId: string;
-      };
-      output: {
-        /** Additional upstream fields returned by twitterapi.io. */
-        data?: Record<string, unknown>;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -972,16 +926,27 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve X trends for a WOEID location. */
-    "twitterapi_io.get_trends": {
+    "blipbird.get_trends": {
       input: {
-        /** The Where On Earth ID for the trend location. */
+        /**
+         * The Where On Earth ID for the trend location.
+         * @minimum 1
+         */
         woeid: number;
-        /** The number of trends to return. */
+        /**
+         * The number of trends to return.
+         * @minimum 1
+         * @maximum 9999
+         */
         count?: number;
       };
       output: {
         /** The trends returned by the endpoint. */
         trends?: Array<Record<string, unknown>>;
+        /** Location, timestamp and suggested refresh interval. */
+        metadata?: Record<string, unknown>;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -991,11 +956,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve quote Tweets for a Tweet. */
-    "twitterapi_io.get_tweet_quotes": {
+    "blipbird.get_tweet_quotes": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
         /** A Unix timestamp in seconds. */
@@ -1046,7 +1011,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -1054,6 +1019,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -1090,11 +1057,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -1102,6 +1069,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1110,22 +1079,22 @@ declare module "@oomol-lab/connector" {
         msg?: string;
       };
     };
-    /** Retrieve replies to a Tweet with twitterapi.io V2 sorting. */
-    "twitterapi_io.get_tweet_replies": {
+    /** Retrieve replies to a Tweet with Blipbird V2 sorting. */
+    "blipbird.get_tweet_replies": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
         /** The reply result ordering. */
-        queryType?: "Relevance" | "Latest" | "Likes";
+        queryType?: "Relevance" | "Latest";
       };
       output: {
-        /** The reply Tweets returned by the endpoint. */
-        replies?: Array<{
+        /** The Tweets returned by the endpoint. */
+        tweets?: Array<{
           /** The upstream object type. */
           type?: string;
           /** The unique identifier of the Tweet. */
@@ -1162,7 +1131,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -1170,6 +1139,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -1206,11 +1177,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -1218,6 +1189,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1227,11 +1200,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve replies to an original Tweet with the legacy replies endpoint. */
-    "twitterapi_io.get_tweet_replies_legacy": {
+    "blipbird.get_tweet_replies_legacy": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
         /** A Unix timestamp in seconds. */
@@ -1242,8 +1215,8 @@ declare module "@oomol-lab/connector" {
         cursor?: string;
       };
       output: {
-        /** The reply Tweets returned by the endpoint. */
-        replies?: Array<{
+        /** The Tweets returned by the endpoint. */
+        tweets?: Array<{
           /** The upstream object type. */
           type?: string;
           /** The unique identifier of the Tweet. */
@@ -1280,7 +1253,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -1288,6 +1261,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -1324,11 +1299,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -1336,6 +1311,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1345,11 +1322,11 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve users who retweeted a Tweet. */
-    "twitterapi_io.get_tweet_retweeters": {
+    "blipbird.get_tweet_retweeters": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
@@ -1364,6 +1341,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -1404,6 +1383,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1413,19 +1394,19 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve the conversation context around a Tweet. */
-    "twitterapi_io.get_tweet_thread_context": {
+    "blipbird.get_tweet_thread_context": {
       input: {
         /**
-         * The Tweet ID.
-         * @minLength 1
+         * Numeric Tweet ID as a string.
+         * @pattern ^[0-9]+$
          */
         tweetId: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
       };
       output: {
-        /** The reply Tweets returned by the endpoint. */
-        replies?: Array<{
+        /** The Tweets returned by the endpoint. */
+        tweets?: Array<{
           /** The upstream object type. */
           type?: string;
           /** The unique identifier of the Tweet. */
@@ -1462,7 +1443,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -1470,6 +1451,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -1506,11 +1489,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -1518,6 +1501,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1527,11 +1512,12 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve Tweets by Tweet IDs. */
-    "twitterapi_io.get_tweets": {
+    "blipbird.get_tweets": {
       input: {
         /**
          * The Tweet IDs to retrieve.
          * @minItems 1
+         * @maxItems 100
          */
         tweetIds: Array<string>;
       };
@@ -1574,7 +1560,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -1582,6 +1568,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -1618,11 +1606,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -1630,6 +1618,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1639,7 +1629,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve an X user profile by screen name. */
-    "twitterapi_io.get_user": {
+    "blipbird.get_user": {
       input: {
         /**
          * The X screen name without the @ prefix.
@@ -1648,7 +1638,7 @@ declare module "@oomol-lab/connector" {
         userName: string;
       };
       output: {
-        /** A twitterapi.io user object. */
+        /** A Blipbird user object. */
         data?: {
           /** The upstream object type. */
           type?: string;
@@ -1656,6 +1646,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -1692,26 +1684,8 @@ declare module "@oomol-lab/connector" {
           unavailableReason?: string;
           [key: string]: unknown;
         };
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Retrieve the X About profile information for a screen name. */
-    "twitterapi_io.get_user_about": {
-      input: {
-        /**
-         * The X screen name without the @ prefix.
-         * @minLength 1
-         */
-        userName: string;
-      };
-      output: {
-        /** Additional upstream fields returned by twitterapi.io. */
-        data?: Record<string, unknown>;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1721,27 +1695,8 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve follower IDs for a user by user ID or screen name. */
-    "twitterapi_io.get_user_follower_ids": {
-      input: {
-        /**
-         * The X screen name without the @ prefix.
-         * @minLength 1
-         */
-        userName?: string;
-        /**
-         * The numeric X user ID, passed as a string to preserve precision.
-         * @minLength 1
-         */
-        userId?: string;
-        /**
-         * The number of follower IDs to return per page.
-         * @minimum 50
-         * @maximum 5000
-         */
-        count?: number;
-        /** The pagination cursor. Use an empty string or omit it for the first page. */
-        cursor?: string;
-      };
+    "blipbird.get_user_follower_ids": {
+      input: Record<string, unknown>;
       output: {
         /** The follower IDs returned by the endpoint. */
         ids?: Array<string>;
@@ -1749,7 +1704,7 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
-        /** The upstream status code. */
+        /** The upstream result code. */
         code?: number;
         /** The upstream request status. */
         status?: string;
@@ -1760,7 +1715,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve followers for a user by screen name. */
-    "twitterapi_io.get_user_followers": {
+    "blipbird.get_user_followers": {
       input: {
         /**
          * The X screen name without the @ prefix.
@@ -1769,12 +1724,6 @@ declare module "@oomol-lab/connector" {
         userName: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
-        /**
-         * The number of users to return per page.
-         * @minimum 20
-         * @maximum 200
-         */
-        pageSize?: number;
       };
       output: {
         /** The follower users returned by the endpoint. */
@@ -1785,6 +1734,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -1825,6 +1776,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1834,7 +1787,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve users followed by a screen name. */
-    "twitterapi_io.get_user_followings": {
+    "blipbird.get_user_followings": {
       input: {
         /**
          * The X screen name without the @ prefix.
@@ -1843,12 +1796,6 @@ declare module "@oomol-lab/connector" {
         userName: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
-        /**
-         * The number of users to return per page.
-         * @minimum 20
-         * @maximum 200
-         */
-        pageSize?: number;
       };
       output: {
         /** The followed users returned by the endpoint. */
@@ -1859,6 +1806,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -1899,6 +1848,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -1908,128 +1859,214 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Retrieve the latest Tweets from a user by user ID or screen name. */
-    "twitterapi_io.get_user_last_tweets": {
-      input: {
-        /**
-         * The numeric X user ID, passed as a string to preserve precision.
-         * @minLength 1
-         */
-        userId?: string;
-        /**
-         * The X screen name without the @ prefix.
-         * @minLength 1
-         */
-        userName?: string;
-        /** The pagination cursor. Use an empty string or omit it for the first page. */
-        cursor?: string;
-        /** Whether to include replies in the returned tweets. */
-        includeReplies?: boolean;
-      };
+    "blipbird.get_user_last_tweets": {
+      input: Record<string, unknown>;
       output: {
-        /** The Tweets returned by the endpoint. */
-        tweets?: Array<{
-          /** The upstream object type. */
-          type?: string;
-          /** The unique identifier of the Tweet. */
-          id?: string;
-          /** The x.com URL of the Tweet. */
-          url?: string;
-          /** The text content of the Tweet. */
-          text?: string;
-          /** The client or source that posted the Tweet. */
-          source?: string;
-          /** The number of retweets. */
-          retweetCount?: number;
-          /** The number of replies. */
-          replyCount?: number;
-          /** The number of likes. */
-          likeCount?: number;
-          /** The number of quotes. */
-          quoteCount?: number;
-          /** The number of views. */
-          viewCount?: number;
-          /** The number of bookmarks. */
-          bookmarkCount?: number;
-          /** The upstream Tweet creation timestamp. */
-          createdAt?: string;
-          /** The language code of the Tweet. */
-          lang?: string;
-          /** Whether the Tweet is a reply. */
-          isReply?: boolean;
-          /** The Tweet ID being replied to. */
-          inReplyToId?: string;
-          /** The conversation ID. */
-          conversationId?: string;
-          /** The user ID being replied to. */
-          inReplyToUserId?: string;
-          /** The screen name being replied to. */
-          inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
-          author?: {
+        /** Timeline content. */
+        data?: {
+          /** Recent posts in timeline order. */
+          tweets?: Array<{
             /** The upstream object type. */
             type?: string;
-            /** The unique identifier of the user. */
+            /** The unique identifier of the Tweet. */
             id?: string;
-            /** The X screen name of the user. */
-            userName?: string;
-            /** The display name of the user. */
-            name?: string;
-            /** The x.com profile URL. */
+            /** The x.com URL of the Tweet. */
             url?: string;
-            /** The user's profile description. */
-            description?: string;
-            /** The user's self-declared location. */
-            location?: string;
-            /** The URL of the user's profile image. */
-            profilePicture?: string;
-            /** The URL of the user's cover image. */
-            coverPicture?: string;
-            /** The number of followers. */
-            followers?: number;
-            /** The number of accounts followed by the user. */
-            following?: number;
-            /** Whether the user has X Blue verification. */
-            isBlueVerified?: boolean;
-            /** The verification type, when present. */
-            verifiedType?: string;
-            /** Whether the user can receive direct messages. */
-            canDm?: boolean;
-            /** The upstream account creation timestamp. */
+            /** The text content of the Tweet. */
+            text?: string;
+            /** The client or source that posted the Tweet. */
+            source?: string;
+            /** The number of retweets. */
+            retweetCount?: number;
+            /** The number of replies. */
+            replyCount?: number;
+            /** The number of likes. */
+            likeCount?: number;
+            /** The number of quotes. */
+            quoteCount?: number;
+            /** The number of views. */
+            viewCount?: number;
+            /** The number of bookmarks. */
+            bookmarkCount?: number;
+            /** The upstream Tweet creation timestamp. */
             createdAt?: string;
-            /** The number of favorites. */
-            favouritesCount?: number;
-            /** The number of media posts. */
-            mediaCount?: number;
-            /** The number of status updates. */
-            statusesCount?: number;
-            /** Whether the account is unavailable. */
-            unavailable?: boolean;
-            /** The reason the account is unavailable. */
-            unavailableReason?: string;
+            /** The language code of the Tweet. */
+            lang?: string;
+            /** Whether the Tweet is a reply. */
+            isReply?: boolean;
+            /** The Tweet ID being replied to. */
+            inReplyToId?: string;
+            /** The conversation ID. */
+            conversationId?: string;
+            /** The user ID being replied to. */
+            inReplyToUserId?: string;
+            /** The screen name being replied to. */
+            inReplyToUsername?: string;
+            /** A Blipbird user object. */
+            author?: {
+              /** The upstream object type. */
+              type?: string;
+              /** The unique identifier of the user. */
+              id?: string;
+              /** The X screen name of the user. */
+              userName?: string;
+              /** Screen name in search and follower results. */
+              screen_name?: string;
+              /** The display name of the user. */
+              name?: string;
+              /** The x.com profile URL. */
+              url?: string;
+              /** The user's profile description. */
+              description?: string;
+              /** The user's self-declared location. */
+              location?: string;
+              /** The URL of the user's profile image. */
+              profilePicture?: string;
+              /** The URL of the user's cover image. */
+              coverPicture?: string;
+              /** The number of followers. */
+              followers?: number;
+              /** The number of accounts followed by the user. */
+              following?: number;
+              /** Whether the user has X Blue verification. */
+              isBlueVerified?: boolean;
+              /** The verification type, when present. */
+              verifiedType?: string;
+              /** Whether the user can receive direct messages. */
+              canDm?: boolean;
+              /** The upstream account creation timestamp. */
+              createdAt?: string;
+              /** The number of favorites. */
+              favouritesCount?: number;
+              /** The number of media posts. */
+              mediaCount?: number;
+              /** The number of status updates. */
+              statusesCount?: number;
+              /** Whether the account is unavailable. */
+              unavailable?: boolean;
+              /** The reason the account is unavailable. */
+              unavailableReason?: string;
+              [key: string]: unknown;
+            };
+            /** Additional upstream fields returned by Blipbird. */
+            entities?: Record<string, unknown>;
+            /** Additional upstream fields returned by Blipbird. */
+            quoted_tweet?: Record<string, unknown> | null;
+            /** Additional upstream fields returned by Blipbird. */
+            retweeted_tweet?: Record<string, unknown> | null;
             [key: string]: unknown;
-          };
-          /** Additional upstream fields returned by twitterapi.io. */
-          entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
-          quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
-          retweeted_tweet?: Record<string, unknown> | null;
+          }>;
+          /** A Blipbird Tweet object. */
+          pin_tweet?: {
+            /** The upstream object type. */
+            type?: string;
+            /** The unique identifier of the Tweet. */
+            id?: string;
+            /** The x.com URL of the Tweet. */
+            url?: string;
+            /** The text content of the Tweet. */
+            text?: string;
+            /** The client or source that posted the Tweet. */
+            source?: string;
+            /** The number of retweets. */
+            retweetCount?: number;
+            /** The number of replies. */
+            replyCount?: number;
+            /** The number of likes. */
+            likeCount?: number;
+            /** The number of quotes. */
+            quoteCount?: number;
+            /** The number of views. */
+            viewCount?: number;
+            /** The number of bookmarks. */
+            bookmarkCount?: number;
+            /** The upstream Tweet creation timestamp. */
+            createdAt?: string;
+            /** The language code of the Tweet. */
+            lang?: string;
+            /** Whether the Tweet is a reply. */
+            isReply?: boolean;
+            /** The Tweet ID being replied to. */
+            inReplyToId?: string;
+            /** The conversation ID. */
+            conversationId?: string;
+            /** The user ID being replied to. */
+            inReplyToUserId?: string;
+            /** The screen name being replied to. */
+            inReplyToUsername?: string;
+            /** A Blipbird user object. */
+            author?: {
+              /** The upstream object type. */
+              type?: string;
+              /** The unique identifier of the user. */
+              id?: string;
+              /** The X screen name of the user. */
+              userName?: string;
+              /** Screen name in search and follower results. */
+              screen_name?: string;
+              /** The display name of the user. */
+              name?: string;
+              /** The x.com profile URL. */
+              url?: string;
+              /** The user's profile description. */
+              description?: string;
+              /** The user's self-declared location. */
+              location?: string;
+              /** The URL of the user's profile image. */
+              profilePicture?: string;
+              /** The URL of the user's cover image. */
+              coverPicture?: string;
+              /** The number of followers. */
+              followers?: number;
+              /** The number of accounts followed by the user. */
+              following?: number;
+              /** Whether the user has X Blue verification. */
+              isBlueVerified?: boolean;
+              /** The verification type, when present. */
+              verifiedType?: string;
+              /** Whether the user can receive direct messages. */
+              canDm?: boolean;
+              /** The upstream account creation timestamp. */
+              createdAt?: string;
+              /** The number of favorites. */
+              favouritesCount?: number;
+              /** The number of media posts. */
+              mediaCount?: number;
+              /** The number of status updates. */
+              statusesCount?: number;
+              /** Whether the account is unavailable. */
+              unavailable?: boolean;
+              /** The reason the account is unavailable. */
+              unavailableReason?: string;
+              [key: string]: unknown;
+            };
+            /** Additional upstream fields returned by Blipbird. */
+            entities?: Record<string, unknown>;
+            /** Additional upstream fields returned by Blipbird. */
+            quoted_tweet?: Record<string, unknown> | null;
+            /** Additional upstream fields returned by Blipbird. */
+            retweeted_tweet?: Record<string, unknown> | null;
+            [key: string]: unknown;
+          } | null;
           [key: string]: unknown;
-        }>;
+        };
         /** Whether another page is available. */
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
         message?: string;
         /** The upstream status or error message. */
         msg?: string;
+        [key: string]: unknown;
       };
     };
     /** Retrieve Tweets mentioning a user. */
-    "twitterapi_io.get_user_mentions": {
+    "blipbird.get_user_mentions": {
       input: {
         /**
          * The X screen name without the @ prefix.
@@ -2082,7 +2119,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -2090,6 +2127,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -2126,11 +2165,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -2138,6 +2177,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -2146,144 +2187,28 @@ declare module "@oomol-lab/connector" {
         msg?: string;
       };
     };
-    /** Retrieve a user's profile timeline by user ID. */
-    "twitterapi_io.get_user_timeline": {
+    /** List the X creators an account subscribes to. */
+    "blipbird.get_user_subscriptions": {
       input: {
         /**
          * The numeric X user ID, passed as a string to preserve precision.
-         * @minLength 1
-         */
-        userId: string;
-        /** The pagination cursor. Use an empty string or omit it for the first page. */
-        cursor?: string;
-        /** Whether to include replies in the returned tweets. */
-        includeReplies?: boolean;
-        /** Whether to include the parent Tweet when a Tweet is a reply. */
-        includeParentTweet?: boolean;
-      };
-      output: {
-        /** The Tweets returned by the endpoint. */
-        tweets?: Array<{
-          /** The upstream object type. */
-          type?: string;
-          /** The unique identifier of the Tweet. */
-          id?: string;
-          /** The x.com URL of the Tweet. */
-          url?: string;
-          /** The text content of the Tweet. */
-          text?: string;
-          /** The client or source that posted the Tweet. */
-          source?: string;
-          /** The number of retweets. */
-          retweetCount?: number;
-          /** The number of replies. */
-          replyCount?: number;
-          /** The number of likes. */
-          likeCount?: number;
-          /** The number of quotes. */
-          quoteCount?: number;
-          /** The number of views. */
-          viewCount?: number;
-          /** The number of bookmarks. */
-          bookmarkCount?: number;
-          /** The upstream Tweet creation timestamp. */
-          createdAt?: string;
-          /** The language code of the Tweet. */
-          lang?: string;
-          /** Whether the Tweet is a reply. */
-          isReply?: boolean;
-          /** The Tweet ID being replied to. */
-          inReplyToId?: string;
-          /** The conversation ID. */
-          conversationId?: string;
-          /** The user ID being replied to. */
-          inReplyToUserId?: string;
-          /** The screen name being replied to. */
-          inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
-          author?: {
-            /** The upstream object type. */
-            type?: string;
-            /** The unique identifier of the user. */
-            id?: string;
-            /** The X screen name of the user. */
-            userName?: string;
-            /** The display name of the user. */
-            name?: string;
-            /** The x.com profile URL. */
-            url?: string;
-            /** The user's profile description. */
-            description?: string;
-            /** The user's self-declared location. */
-            location?: string;
-            /** The URL of the user's profile image. */
-            profilePicture?: string;
-            /** The URL of the user's cover image. */
-            coverPicture?: string;
-            /** The number of followers. */
-            followers?: number;
-            /** The number of accounts followed by the user. */
-            following?: number;
-            /** Whether the user has X Blue verification. */
-            isBlueVerified?: boolean;
-            /** The verification type, when present. */
-            verifiedType?: string;
-            /** Whether the user can receive direct messages. */
-            canDm?: boolean;
-            /** The upstream account creation timestamp. */
-            createdAt?: string;
-            /** The number of favorites. */
-            favouritesCount?: number;
-            /** The number of media posts. */
-            mediaCount?: number;
-            /** The number of status updates. */
-            statusesCount?: number;
-            /** Whether the account is unavailable. */
-            unavailable?: boolean;
-            /** The reason the account is unavailable. */
-            unavailableReason?: string;
-            [key: string]: unknown;
-          };
-          /** Additional upstream fields returned by twitterapi.io. */
-          entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
-          quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
-          retweeted_tweet?: Record<string, unknown> | null;
-          [key: string]: unknown;
-        }>;
-        /** Whether another page is available. */
-        has_next_page?: boolean;
-        /** The cursor to pass to the next request. */
-        next_cursor?: string;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Retrieve verified followers for a user by user ID. */
-    "twitterapi_io.get_user_verified_followers": {
-      input: {
-        /**
-         * The numeric X user ID, passed as a string to preserve precision.
-         * @minLength 1
+         * @pattern ^[0-9]+$
          */
         userId: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
       };
       output: {
-        /** The follower users returned by the endpoint. */
-        followers?: Array<{
+        /** The users returned by the endpoint. */
+        users?: Array<{
           /** The upstream object type. */
           type?: string;
           /** The unique identifier of the user. */
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -2324,6 +2249,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -2332,92 +2259,18 @@ declare module "@oomol-lab/connector" {
         msg?: string;
       };
     };
-    /** List X users monitored for real-time Tweets. */
-    "twitterapi_io.list_monitored_tweet_users": {
-      input: Record<string, never>;
-      output: {
-        /** The monitored user entries. */
-        data?: Array<{
-          /** The monitor entry ID used to remove the user. */
-          id_for_user?: string;
-          /** The numeric X user ID. */
-          x_user_id?: number;
-          /** The X user display name. */
-          x_user_name?: string;
-          /** The X screen name. */
-          x_user_screen_name?: string;
-          /** Whether Tweet monitoring is enabled for the user. */
-          is_monitor_tweet?: number;
-          /** Whether profile monitoring is enabled for the user. */
-          is_monitor_profile?: number;
-          /** The Tweet monitoring configuration status. */
-          monitor_tweet_config_status?: number;
-          /** The profile monitoring configuration status. */
-          monitor_profile_config_status?: number;
-          /** The upstream timestamp when the monitor entry was created. */
-          created_at?: string;
-        }>;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** List Webhook/WebSocket tweet filter rules configured for the API key. */
-    "twitterapi_io.list_tweet_filter_rules": {
-      input: Record<string, never>;
-      output: {
-        /** The configured tweet filter rules. */
-        rules?: Array<{
-          /** The tweet filter rule ID. */
-          rule_id?: string;
-          /** The custom tag identifying the rule. */
-          tag?: string;
-          /** The Twitter search rule used to filter Tweets. */
-          value?: string;
-          /** The interval, in seconds, used to check matching Tweets. */
-          interval_seconds?: number;
-        }>;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Remove an X user from real-time Tweet monitoring. */
-    "twitterapi_io.remove_monitored_tweet_user": {
+    /** Retrieve a user's profile timeline by user ID. */
+    "blipbird.get_user_timeline": {
       input: {
         /**
-         * The twitterapi.io monitor entry ID returned by list_monitored_tweet_users.
-         * @minLength 1
+         * The numeric X user ID, passed as a string to preserve precision.
+         * @pattern ^[0-9]+$
          */
-        idForUser: string;
-      };
-      output: {
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Search Tweets from all X Communities by keyword. */
-    "twitterapi_io.search_all_community_tweets": {
-      input: {
-        /**
-         * The keyword to search for.
-         * @minLength 1
-         */
-        query: string;
-        /** The search result ordering. */
-        queryType: "Latest" | "Top";
+        userId: string;
         /** The pagination cursor. Use an empty string or omit it for the first page. */
         cursor?: string;
+        /** Whether to include replies in the returned tweets. */
+        includeReplies?: boolean;
       };
       output: {
         /** The Tweets returned by the endpoint. */
@@ -2458,7 +2311,7 @@ declare module "@oomol-lab/connector" {
           inReplyToUserId?: string;
           /** The screen name being replied to. */
           inReplyToUsername?: string;
-          /** A twitterapi.io user object. */
+          /** A Blipbird user object. */
           author?: {
             /** The upstream object type. */
             type?: string;
@@ -2466,6 +2319,8 @@ declare module "@oomol-lab/connector" {
             id?: string;
             /** The X screen name of the user. */
             userName?: string;
+            /** Screen name in search and follower results. */
+            screen_name?: string;
             /** The display name of the user. */
             name?: string;
             /** The x.com profile URL. */
@@ -2502,11 +2357,11 @@ declare module "@oomol-lab/connector" {
             unavailableReason?: string;
             [key: string]: unknown;
           };
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           entities?: Record<string, unknown>;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           quoted_tweet?: Record<string, unknown> | null;
-          /** Additional upstream fields returned by twitterapi.io. */
+          /** Additional upstream fields returned by Blipbird. */
           retweeted_tweet?: Record<string, unknown> | null;
           [key: string]: unknown;
         }>;
@@ -2514,6 +2369,80 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
+        /** The upstream request status. */
+        status?: string;
+        /** The upstream status or error message. */
+        message?: string;
+        /** The upstream status or error message. */
+        msg?: string;
+      };
+    };
+    /** Retrieve verified followers for a user by user ID. */
+    "blipbird.get_user_verified_followers": {
+      input: {
+        /**
+         * The numeric X user ID, passed as a string to preserve precision.
+         * @pattern ^[0-9]+$
+         */
+        userId: string;
+        /** The pagination cursor. Use an empty string or omit it for the first page. */
+        cursor?: string;
+      };
+      output: {
+        /** The follower users returned by the endpoint. */
+        followers?: Array<{
+          /** The upstream object type. */
+          type?: string;
+          /** The unique identifier of the user. */
+          id?: string;
+          /** The X screen name of the user. */
+          userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
+          /** The display name of the user. */
+          name?: string;
+          /** The x.com profile URL. */
+          url?: string;
+          /** The user's profile description. */
+          description?: string;
+          /** The user's self-declared location. */
+          location?: string;
+          /** The URL of the user's profile image. */
+          profilePicture?: string;
+          /** The URL of the user's cover image. */
+          coverPicture?: string;
+          /** The number of followers. */
+          followers?: number;
+          /** The number of accounts followed by the user. */
+          following?: number;
+          /** Whether the user has X Blue verification. */
+          isBlueVerified?: boolean;
+          /** The verification type, when present. */
+          verifiedType?: string;
+          /** Whether the user can receive direct messages. */
+          canDm?: boolean;
+          /** The upstream account creation timestamp. */
+          createdAt?: string;
+          /** The number of favorites. */
+          favouritesCount?: number;
+          /** The number of media posts. */
+          mediaCount?: number;
+          /** The number of status updates. */
+          statusesCount?: number;
+          /** Whether the account is unavailable. */
+          unavailable?: boolean;
+          /** The reason the account is unavailable. */
+          unavailableReason?: string;
+          [key: string]: unknown;
+        }>;
+        /** Whether another page is available. */
+        has_next_page?: boolean;
+        /** The cursor to pass to the next request. */
+        next_cursor?: string;
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */
@@ -2523,7 +2452,7 @@ declare module "@oomol-lab/connector" {
       };
     };
     /** Search X users by keyword. */
-    "twitterapi_io.search_users": {
+    "blipbird.search_users": {
       input: {
         /**
          * The keyword to search for.
@@ -2542,6 +2471,8 @@ declare module "@oomol-lab/connector" {
           id?: string;
           /** The X screen name of the user. */
           userName?: string;
+          /** Screen name in search and follower results. */
+          screen_name?: string;
           /** The display name of the user. */
           name?: string;
           /** The x.com profile URL. */
@@ -2582,48 +2513,8 @@ declare module "@oomol-lab/connector" {
         has_next_page?: boolean;
         /** The cursor to pass to the next request. */
         next_cursor?: string;
-        /** The upstream request status. */
-        status?: string;
-        /** The upstream status or error message. */
-        message?: string;
-        /** The upstream status or error message. */
-        msg?: string;
-      };
-    };
-    /** Update a Webhook/WebSocket tweet filter rule. */
-    "twitterapi_io.update_tweet_filter_rule": {
-      input: {
-        /**
-         * The twitterapi.io tweet filter rule ID.
-         * @minLength 1
-         */
-        ruleId: string;
-        /**
-         * A custom tag that identifies the tweet filter rule.
-         * @minLength 1
-         * @maxLength 255
-         */
-        tag: string;
-        /**
-         * The Twitter search rule used to filter Tweets.
-         * @minLength 1
-         * @maxLength 255
-         */
-        value: string;
-        /**
-         * The interval, in seconds, used to check matching Tweets.
-         * @minimum 0.05
-         * @maximum 86400
-         */
-        intervalSeconds: number;
-        /**
-         * Whether the rule is effective. Use 1 for effective and 0 for inactive.
-         * @minimum 0
-         * @maximum 1
-         */
-        isEffect?: number;
-      };
-      output: {
+        /** The upstream result code. */
+        code?: number;
         /** The upstream request status. */
         status?: string;
         /** The upstream status or error message. */

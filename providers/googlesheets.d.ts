@@ -1610,7 +1610,7 @@ declare module "@oomol-lab/connector" {
     /** Search Google Sheets files in Drive with spreadsheet-only filters and normalized summary output. */
     "googlesheets.search_spreadsheets": {
       input: {
-        /** The search query string. */
+        /** Use a Google Drive query expression, for example name contains 'Budget'. See https://developers.google.com/workspace/drive/api/guides/search-files */
         query?: string;
         /** The field to sort results by. */
         orderBy?: string;
@@ -1625,8 +1625,6 @@ declare module "@oomol-lab/connector" {
          * @maximum 1000
          */
         maxResults?: number;
-        /** Whether to search by file name, content, or both. */
-        searchType?: "name" | "content" | "both";
         /** Whether to return only starred spreadsheets. */
         starredOnly?: boolean;
         /** Filter files created after this date/time. */

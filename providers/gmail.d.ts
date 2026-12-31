@@ -69,6 +69,107 @@ declare module "@oomol-lab/connector" {
         raw?: string;
       };
     };
+    /** Fetch summaries for up to 50 Gmail message IDs in one batch. Full detail also returns extracted bodies and attachment metadata. Use smaller batches for large messages. */
+    "gmail.batch_get_messages": {
+      input: {
+        /**
+         * Distinct Gmail message IDs from this mailbox.
+         * @minItems 1
+         * @maxItems 50
+         */
+        messageIds: Array<string>;
+        /**
+         * Message detail level.
+         * @default "summary"
+         */
+        detail?: "summary" | "full";
+      };
+      output: {
+        /** Number of requested messages. */
+        total: number;
+        /** Confirmed successes. */
+        succeeded: number;
+        /** Confirmed failures. */
+        failed: number;
+        /** Results Gmail did not confirm. */
+        unknown: number;
+        /**
+         * Per-message results in request order.
+         * @maxItems 50
+         */
+        results: Array<{
+          /**
+           * Gmail message ID.
+           * @minLength 1
+           */
+          messageId: string;
+          /** Check the mailbox before retrying an unknown result. */
+          outcome: "succeeded" | "failed" | "unknown";
+          /** Gmail HTTP status, when available. */
+          status?: number;
+          /** Error classification when the operation was not confirmed. */
+          code?: string;
+          /**
+           * Gmail pacing hint, when available.
+           * @minimum 0
+           */
+          retryAfterSeconds?: number;
+          /** Summary, plus extracted text and attachment metadata for full detail. */
+          message?: {
+            /**
+             * Gmail message ID.
+             * @minLength 1
+             */
+            messageId: string;
+            /**
+             * Gmail thread ID.
+             * @minLength 1
+             */
+            threadId: string;
+            /** Gmail label IDs. */
+            labelIds?: Array<string>;
+            /** Message subject. */
+            subject?: string;
+            /** Message sender. */
+            sender?: string;
+            /** Message recipients. */
+            to?: string;
+            /** Message timestamp. */
+            messageTimestamp?: string;
+            /** Gmail history ID when the resource carries one. */
+            historyId?: string;
+            /** Gmail internal date as epoch milliseconds when present. */
+            internalDate?: string;
+            /** Estimated message size in bytes when present. */
+            sizeEstimate?: number;
+            /** Gmail snippet when present. */
+            snippet?: string;
+            /** Extracted body (HTML preferred). */
+            messageText?: string;
+            /** Attachment and inline resource metadata. */
+            attachmentList?: Array<{
+              /** Attachment ID, or null when Gmail inlines the body. */
+              attachmentId: string | null;
+              /** Attachment filename. */
+              filename: string;
+              /** Attachment MIME type. */
+              mimeType: string;
+              /**
+               * Attachment size in bytes.
+               * @minimum 0
+               */
+              size: number;
+              /** Gmail MIME part ID, when supplied. */
+              partId: string | null;
+              /** Bare Content-ID, when supplied. */
+              contentId: string | null;
+              /** Content-Disposition, when supplied. */
+              disposition: "inline" | "attachment" | null;
+            }>;
+          };
+        }>;
+      };
+    };
     /** Add and/or remove labels on up to 1,000 Gmail messages in one request. Use this for bulk archive, mark-as-read, or custom label workflows. */
     "gmail.batch_modify_messages": {
       input: {
@@ -88,6 +189,92 @@ declare module "@oomol-lab/connector" {
       output: {
         /** Whether the Gmail operation completed successfully. */
         success: boolean;
+      };
+    };
+    /** Move up to 50 Gmail messages to Trash without permanently deleting them. Check unknown outcomes before retrying. */
+    "gmail.batch_move_to_trash": {
+      input: {
+        /**
+         * Distinct Gmail message IDs from this mailbox.
+         * @minItems 1
+         * @maxItems 50
+         */
+        messageIds: Array<string>;
+      };
+      output: {
+        /** Number of requested messages. */
+        total: number;
+        /** Confirmed successes. */
+        succeeded: number;
+        /** Confirmed failures. */
+        failed: number;
+        /** Results Gmail did not confirm. */
+        unknown: number;
+        /**
+         * Per-message results in request order.
+         * @maxItems 50
+         */
+        results: Array<{
+          /**
+           * Gmail message ID.
+           * @minLength 1
+           */
+          messageId: string;
+          /** Check the mailbox before retrying an unknown result. */
+          outcome: "succeeded" | "failed" | "unknown";
+          /** Gmail HTTP status, when available. */
+          status?: number;
+          /** Error classification when the operation was not confirmed. */
+          code?: string;
+          /**
+           * Gmail pacing hint, when available.
+           * @minimum 0
+           */
+          retryAfterSeconds?: number;
+        }>;
+      };
+    };
+    /** Restore up to 50 Gmail messages from Trash. Check unknown outcomes before retrying. */
+    "gmail.batch_untrash_messages": {
+      input: {
+        /**
+         * Distinct Gmail message IDs from this mailbox.
+         * @minItems 1
+         * @maxItems 50
+         */
+        messageIds: Array<string>;
+      };
+      output: {
+        /** Number of requested messages. */
+        total: number;
+        /** Confirmed successes. */
+        succeeded: number;
+        /** Confirmed failures. */
+        failed: number;
+        /** Results Gmail did not confirm. */
+        unknown: number;
+        /**
+         * Per-message results in request order.
+         * @maxItems 50
+         */
+        results: Array<{
+          /**
+           * Gmail message ID.
+           * @minLength 1
+           */
+          messageId: string;
+          /** Check the mailbox before retrying an unknown result. */
+          outcome: "succeeded" | "failed" | "unknown";
+          /** Gmail HTTP status, when available. */
+          status?: number;
+          /** Error classification when the operation was not confirmed. */
+          code?: string;
+          /**
+           * Gmail pacing hint, when available.
+           * @minimum 0
+           */
+          retryAfterSeconds?: number;
+        }>;
       };
     };
     /** Create a Gmail draft with a simplified input and output shape. Returns the stable draft ID and current message and thread IDs. */
@@ -194,6 +381,45 @@ declare module "@oomol-lab/connector" {
           /** Email address to forward matching messages to. */
           forward?: string;
         };
+      };
+    };
+    /** Draft a new Gmail message to explicit recipients with the original email (up to 25000000 bytes), visible headers and all its attachments enclosed as an .eml file. Does not send it. */
+    "gmail.create_forward_draft": {
+      input: {
+        /**
+         * Gmail message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /** One email address or a list of addresses. */
+        to: string | Array<string>;
+        /** One email address or a list of addresses. */
+        cc?: string | Array<string>;
+        /** One email address or a list of addresses. */
+        bcc?: string | Array<string>;
+        /** New subject. Defaults to Fwd: and the original subject. */
+        subject?: string;
+        /** Optional cover note for the forwarded message. */
+        body?: string;
+        /** Whether the cover note is HTML. */
+        isHtml?: boolean;
+      };
+      output: {
+        /**
+         * Gmail draft ID.
+         * @minLength 1
+         */
+        draftId: string;
+        /**
+         * Gmail message ID.
+         * @minLength 1
+         */
+        messageId?: string;
+        /**
+         * Gmail thread ID.
+         * @minLength 1
+         */
+        threadId?: string;
       };
     };
     /** Create a new Gmail label and return its internal label ID. Use the returned ID in downstream label modification actions. */
@@ -563,6 +789,40 @@ declare module "@oomol-lab/connector" {
         }>;
       };
     };
+    /** Send a new Gmail message to explicit recipients with the original email (up to 25000000 bytes), visible headers and all its attachments enclosed as an .eml file. Does not reply to the original thread. */
+    "gmail.forward_email": {
+      input: {
+        /**
+         * Gmail message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /** One email address or a list of addresses. */
+        to: string | Array<string>;
+        /** One email address or a list of addresses. */
+        cc?: string | Array<string>;
+        /** One email address or a list of addresses. */
+        bcc?: string | Array<string>;
+        /** New subject. Defaults to Fwd: and the original subject. */
+        subject?: string;
+        /** Optional cover note for the forwarded message. */
+        body?: string;
+        /** Whether the cover note is HTML. */
+        isHtml?: boolean;
+      };
+      output: {
+        /**
+         * Gmail message ID.
+         * @minLength 1
+         */
+        messageId: string;
+        /**
+         * Gmail thread ID.
+         * @minLength 1
+         */
+        threadId?: string;
+      };
+    };
     /** Get the current Gmail auto-forwarding configuration, including enabled status, forwarding address, and disposition. */
     "gmail.get_auto_forwarding": {
       input: {
@@ -755,6 +1015,26 @@ declare module "@oomol-lab/connector" {
         threadsTotal: number;
         /** Mailbox history checkpoint ID. */
         historyId: string;
+      };
+    };
+    /** Download the original Gmail message, including its headers and attachments, as a temporary .eml file. Requires transit storage. */
+    "gmail.get_raw_message": {
+      input: {
+        /**
+         * Gmail message ID.
+         * @minLength 1
+         */
+        messageId: string;
+      };
+      output: {
+        /** Temporary file download URL. */
+        transitUrl: string;
+        /** File size in bytes. */
+        sizeBytes: number;
+        /** Filename. */
+        filename: string;
+        /** MIME type. */
+        mimeType: string;
       };
     };
     /** Get the Gmail vacation responder settings, including whether auto-replies are enabled and their current content. */

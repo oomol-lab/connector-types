@@ -92,29 +92,17 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
-    /** Get TikTok GMV Max custom anchor videos for campaign creation discovery. */
+    /** List GMV Max customized posts by TikTok Shop and identity or authorization code. */
     "tiktok_business.get_gmv_max_custom_anchor_video_list": {
-      input: {
-        /**
-         * The TikTok advertiser ID that owns the GMV Max resource.
-         * @minLength 1
-         */
-        advertiserId: string;
-        /**
-         * The TikTok GMV Max custom anchor video list ID.
-         * @minLength 1
-         */
-        campaignCustomAnchorVideoId: string;
-        /**
-         * Custom anchor video filters forwarded to TikTok.
-         * @minItems 1
-         * @maxItems 100
-         */
-        customAnchorVideoList: Array<Record<string, unknown>>;
+      input: Record<string, unknown> | {
+        needAuthCodeVideo: true;
+        [key: string]: unknown;
       };
       output: {
-        /** Custom anchor videos returned by TikTok. */
-        customAnchorVideos: Array<Record<string, unknown>>;
+        /** Customized posts with item_id for product linkage lookup. */
+        posts: Array<Record<string, unknown>>;
+        /** The raw TikTok Business API payload for this resource. */
+        pageInfo: Record<string, unknown>;
         /** TikTok request ID for tracing this API call. */
         requestId: string;
         /** The raw TikTok Business API data object. */
@@ -407,7 +395,7 @@ declare module "@oomol-lab/connector" {
         raw: Record<string, unknown>;
       };
     };
-    /** Get TikTok GMV Max shop video anchors for campaign creation discovery. */
+    /** Get products linked to GMV Max customized posts by TikTok post ID. */
     "tiktok_business.get_gmv_max_shop_video_anchors": {
       input: {
         /**
@@ -426,28 +414,20 @@ declare module "@oomol-lab/connector" {
          */
         storeAuthorizedBcId: string;
         /**
-         * TikTok shop video IDs to inspect for GMV Max anchors.
+         * Post item_id values from get_gmv_max_custom_anchor_video_list.
          * @minItems 1
-         * @maxItems 100
+         * @maxItems 20
          */
-        videoIds?: Array<string>;
+        itemIds: Array<string>;
         /**
-         * 1-based page number to retrieve.
-         * @minimum 1
+         * Required for campaign-level customized posts.
+         * @minLength 1
          */
-        page?: number;
-        /**
-         * Maximum number of rows to return per page.
-         * @minimum 1
-         * @maximum 1000
-         */
-        pageSize?: number;
+        campaignId?: string;
       };
       output: {
-        /** Shop video anchors returned by TikTok. */
-        videoAnchors: Array<Record<string, unknown>>;
-        /** The raw TikTok Business API payload for this resource. */
-        pageInfo: Record<string, unknown>;
+        /** Posts with item_id and linked products in product_list. */
+        videos: Array<Record<string, unknown>>;
         /** TikTok request ID for tracing this API call. */
         requestId: string;
         /** The raw TikTok Business API data object. */
