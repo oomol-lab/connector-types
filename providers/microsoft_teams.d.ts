@@ -61,6 +61,35 @@ declare module "@oomol-lab/connector" {
         [key: string]: unknown;
       };
     };
+    /** Find the connected account's online meeting by its join URL, such as a calendar event's onlineMeeting.joinUrl. Returns null when no meeting matches. */
+    "microsoft_teams.get_online_meeting_by_join_url": {
+      input: {
+        /**
+         * Join URL of the Teams meeting.
+         * @format uri
+         */
+        joinUrl: string;
+      };
+      output: {
+        /** Microsoft Graph online meeting resource. */
+        onlineMeeting: {
+          /**
+           * Online meeting ID.
+           * @minLength 1
+           */
+          id?: string;
+          /** Join URL of the online meeting. */
+          joinWebUrl?: string | null;
+          /** Meeting subject. */
+          subject?: string | null;
+          /** Scheduled start time. */
+          startDateTime?: string | null;
+          /** Scheduled end time. */
+          endDateTime?: string | null;
+          [key: string]: unknown;
+        } | null;
+      };
+    };
     /** Get one Microsoft team by ID. */
     "microsoft_teams.get_team": {
       input: {
@@ -95,6 +124,130 @@ declare module "@oomol-lab/connector" {
         /** Microsoft Entra tenant ID. */
         tenantId?: string;
         [key: string]: unknown;
+      };
+    };
+    /** Read one meeting transcript as WebVTT text with speaker names. Needs tenant administrator consent. */
+    "microsoft_teams.get_transcript_content": {
+      input: {
+        /**
+         * Microsoft Graph online meeting ID.
+         * @minLength 1
+         */
+        onlineMeetingId: string;
+        /**
+         * Transcript ID.
+         * @minLength 1
+         */
+        transcriptId: string;
+      };
+      output: {
+        /** Media type of content. */
+        contentType: "text/vtt";
+        /** Transcript text in WebVTT, with <v Speaker> voice tags. */
+        content: string;
+      };
+    };
+    /** List the connected account's calendar events between two times, recurring meetings expanded into occurrences, with the fields needed to find each Teams meeting. Times in the result are UTC. */
+    "microsoft_teams.list_calendar_view": {
+      input: {
+        /**
+         * Window start, ISO 8601, such as 2026-11-01T00:00:00Z.
+         * @format date-time
+         */
+        startDateTime: string;
+        /**
+         * Window end, ISO 8601, such as 2026-11-08T00:00:00Z.
+         * @format date-time
+         */
+        endDateTime: string;
+        /**
+         * Events per page.
+         * @minimum 1
+         * @maximum 1000
+         */
+        top?: number;
+        /**
+         * Opaque Microsoft Graph pagination URL returned by a previous call.
+         * @format uri
+         */
+        nextLink?: string;
+      };
+      output: {
+        /** Microsoft Graph events results. */
+        events: Array<{
+          /**
+           * Event ID. calendarView expands recurring meetings, so each occurrence has its own ID.
+           * @minLength 1
+           */
+          id?: string;
+          /** Event ID shared by every calendar holding the event. It differs for each occurrence of a recurring series. */
+          iCalUId?: string;
+          /** Event subject. */
+          subject?: string | null;
+          /** Microsoft Graph dateTimeTimeZone value. */
+          start?: {
+            /** Date and time, in the timeZone below. */
+            dateTime?: string;
+            /** Time zone of dateTime; UTC for this provider's calendar reads. */
+            timeZone?: string;
+            [key: string]: unknown;
+          };
+          /** Microsoft Graph dateTimeTimeZone value. */
+          end?: {
+            /** Date and time, in the timeZone below. */
+            dateTime?: string;
+            /** Time zone of dateTime; UTC for this provider's calendar reads. */
+            timeZone?: string;
+            [key: string]: unknown;
+          };
+          /** Whether the event carries online meeting details. */
+          isOnlineMeeting?: boolean;
+          /** Online meeting details of the event. */
+          onlineMeeting?: {
+            /** Join URL of the online meeting. */
+            joinUrl?: string | null;
+            [key: string]: unknown;
+          } | null;
+          /** Online meeting provider of the event: teamsForBusiness, skypeForBusiness, skypeForConsumer, or unknown. */
+          onlineMeetingProvider?: string;
+          /** Whether the event has been canceled. */
+          isCancelled?: boolean;
+          /** Event type: singleInstance, occurrence, exception, or seriesMaster. */
+          type?: string;
+          /** ID of the series master for an occurrence, or null for a single event. */
+          seriesMasterId?: string | null;
+          /** Event organizer. */
+          organizer?: {
+            /** Microsoft Graph email address. */
+            emailAddress?: {
+              /** Display name. */
+              name?: string;
+              /** Email address. */
+              address?: string;
+              [key: string]: unknown;
+            };
+            [key: string]: unknown;
+          };
+          /** Event attendees. */
+          attendees?: Array<{
+            /** required, optional, or resource. */
+            type?: string;
+            /** Microsoft Graph email address. */
+            emailAddress?: {
+              /** Display name. */
+              name?: string;
+              /** Email address. */
+              address?: string;
+              [key: string]: unknown;
+            };
+            /** A Microsoft Graph object. */
+            status?: Record<string, unknown>;
+            [key: string]: unknown;
+          }>;
+          [key: string]: unknown;
+        }>;
+        /** Next-page URL, or null when no page remains. */
+        nextLink: string | null;
       };
     };
     /** List channel posts with optionally expanded replies, or continue root-message or reply pagination. */
@@ -329,6 +482,107 @@ declare module "@oomol-lab/connector" {
           isArchived?: boolean;
           /** Microsoft Entra tenant ID. */
           tenantId?: string;
+          [key: string]: unknown;
+        }>;
+        /** Next-page URL, or null when no page remains. */
+        nextLink: string | null;
+      };
+    };
+    /** List the Microsoft 365 Copilot AI insights of one online meeting, each with its meeting notes and action items. Needs tenant administrator consent, and every user of an app that calls this API needs a Microsoft 365 Copilot license. */
+    "microsoft_teams.list_meeting_ai_insights": {
+      input: {
+        /**
+         * Microsoft Graph online meeting ID.
+         * @minLength 1
+         */
+        onlineMeetingId: string;
+        /**
+         * Microsoft Entra object ID of the user whose view of the meeting to read. Defaults to the connected account.
+         * @minLength 1
+         */
+        userId?: string;
+        /**
+         * Opaque Microsoft Graph pagination URL returned by a previous call.
+         * @format uri
+         */
+        nextLink?: string;
+      };
+      output: {
+        /** Microsoft Graph insights results. */
+        insights: Array<{
+          /**
+           * AI insight ID.
+           * @minLength 1
+           */
+          id: string;
+          /** ID of the call the insight was generated for. */
+          callId: string | null;
+          /** ID that correlates the insight with the meeting's recording and transcript. */
+          contentCorrelationId: string | null;
+          /** Time the insight was created. */
+          createdDateTime: string | null;
+          /** Time the insight ended. */
+          endDateTime: string | null;
+          /** AI-generated meeting notes. */
+          meetingNotes: Array<{
+            /** Note title. */
+            title: string | null;
+            /** Note text. */
+            text: string | null;
+            /** Subpoints of the note. */
+            subpoints: Array<{
+              /** Subpoint title. */
+              title: string | null;
+              /** Subpoint text. */
+              text: string | null;
+            }>;
+          }>;
+          /** AI-generated action items. */
+          actionItems: Array<{
+            /** Action item title. */
+            title: string | null;
+            /** Action item text. */
+            text: string | null;
+            /** Display name of the person the action item is assigned to. */
+            ownerDisplayName: string | null;
+          }>;
+          /** A Microsoft Graph object. */
+          viewpoint: Record<string, unknown> | null;
+        }>;
+        /** Next-page URL, or null when no page remains. */
+        nextLink: string | null;
+      };
+    };
+    /** List the transcripts of one online meeting the connected account can read. Needs tenant administrator consent. */
+    "microsoft_teams.list_meeting_transcripts": {
+      input: {
+        /**
+         * Microsoft Graph online meeting ID.
+         * @minLength 1
+         */
+        onlineMeetingId: string;
+        /**
+         * Opaque Microsoft Graph pagination URL returned by a previous call.
+         * @format uri
+         */
+        nextLink?: string;
+      };
+      output: {
+        /** Microsoft Graph transcripts results. */
+        transcripts: Array<{
+          /**
+           * Transcript ID.
+           * @minLength 1
+           */
+          id?: string;
+          /** Online meeting ID. */
+          meetingId?: string;
+          /** Time the transcript was created. */
+          createdDateTime?: string;
+          /** Time the transcript ended. */
+          endDateTime?: string | null;
+          /** Graph URL of the transcript content. */
+          transcriptContentUrl?: string;
           [key: string]: unknown;
         }>;
         /** Next-page URL, or null when no page remains. */

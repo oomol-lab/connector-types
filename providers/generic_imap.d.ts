@@ -2,6 +2,464 @@ import "@oomol-lab/connector";
 
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
+    /** Copy messages to another folder without removing the originals. */
+    "generic_imap.batch_copy_emails": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /**
+         * An existing destination path from list_folders, different from the source.
+         * @minLength 1
+         */
+        targetFolder: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * The resolved destination folder.
+         * @minLength 1
+         */
+        targetFolder: string;
+        /** UIDVALIDITY of the destination when confirmed by COPYUID. */
+        targetUidValidity: string | null;
+        /** One result for each requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+          /** The destination UID when confirmed by the server. */
+          targetUid: number | null;
+        }>;
+      };
+    };
+    /** Fetch IMAP summaries by UID, optionally with bounded bodies and attachment metadata. Does not mark mail as read. */
+    "generic_imap.batch_get_emails": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /**
+         * Share a 5 MiB body fetch budget equally between all requested UIDs.
+         * @default false
+         */
+        includeBody?: boolean;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /** One outcome per requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+          /** A lightweight IMAP Mailbox message summary. */
+          summary?: {
+            /**
+             * The IMAP UID of the message.
+             * @exclusiveMinimum 0
+             */
+            uid: number;
+            /** The Message-ID header when available. */
+            messageId: string | null;
+            /** The email subject when available. */
+            subject: string | null;
+            /** A normalized email address. */
+            from: {
+              /** The display name when one was provided. */
+              name: string | null;
+              /** The email address when one was provided. */
+              email: string | null;
+            } | null;
+            /** The primary recipients parsed from the message envelope. */
+            to: Array<{
+              /** The display name when one was provided. */
+              name: string | null;
+              /** The email address when one was provided. */
+              email: string | null;
+            }>;
+            /**
+             * The message date as an ISO 8601 timestamp.
+             * @format date-time
+             */
+            date: string | null;
+            /** The IMAP flags currently set on the message. */
+            flags: Array<string>;
+            /** Whether the message has the IMAP Seen flag. */
+            seen: boolean;
+            /** Whether the message has attachment parts. */
+            hasAttachments: boolean;
+            /** The message size in bytes when available. */
+            size: number | null;
+          };
+          /** Body parts without attachment contents. */
+          body?: {
+            /** Carbon-copy recipients. */
+            cc: Array<{
+              /** The display name when one was provided. */
+              name: string | null;
+              /** The email address when one was provided. */
+              email: string | null;
+            }>;
+            /** Plain text body. */
+            text: string | null;
+            /** HTML body. */
+            html: string | null;
+            /** Whether the body was truncated or omitted by budget. */
+            truncated: boolean;
+            /** Attachment metadata. */
+            attachments: Array<{
+              /**
+               * The IMAP body part identifier returned in an attachment metadata item.
+               * @minLength 1
+               */
+              attachmentId: string;
+              /** The attachment filename when available. */
+              filename: string | null;
+              /** The attachment MIME content type when available. */
+              contentType: string | null;
+              /** The attachment size in bytes when available. */
+              size: number | null;
+              /** The attachment Content-ID when available. */
+              contentId: string | null;
+            }>;
+          };
+        }>;
+      };
+    };
+    /** Mark messages in one folder as read and verify each UID. */
+    "generic_imap.batch_mark_emails_read": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /** One outcome per requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+        }>;
+      };
+    };
+    /** Mark messages in one folder as unread and verify each UID. */
+    "generic_imap.batch_mark_emails_unread": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /** One outcome per requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+        }>;
+      };
+    };
+    /** Move messages using MOVE or confirmed copies with UID-scoped removal. */
+    "generic_imap.batch_move_emails": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /**
+         * An existing destination path from list_folders, different from the source.
+         * @minLength 1
+         */
+        targetFolder: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * The resolved destination folder.
+         * @minLength 1
+         */
+        targetFolder: string;
+        /** UIDVALIDITY of the destination when confirmed by COPYUID. */
+        targetUidValidity: string | null;
+        /** One result for each requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+          /** The destination UID when confirmed by the server. */
+          targetUid: number | null;
+        }>;
+      };
+    };
+    /** Move messages into Trash without permanently deleting other messages. */
+    "generic_imap.batch_trash_emails": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * Distinct UIDs in one folder. Results preserve this order.
+         * @minItems 1
+         * @maxItems 100
+         */
+        uids: Array<number>;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /**
+         * Explicit Trash path from list_folders if automatic discovery is ambiguous.
+         * @minLength 1
+         */
+        trashFolder?: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * The resolved destination folder.
+         * @minLength 1
+         */
+        targetFolder: string;
+        /** UIDVALIDITY of the destination when confirmed by COPYUID. */
+        targetUidValidity: string | null;
+        /** One result for each requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+          /** The destination UID when confirmed by the server. */
+          targetUid: number | null;
+        }>;
+      };
+    };
+    /** Create a IMAP folder. Returns created=false if it already exists. */
+    "generic_imap.create_folder": {
+      input: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+      };
+      output: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /** Whether the mailbox was newly created. */
+        created: boolean;
+      };
+    };
+    /** Move one verified draft to Trash without permanently deleting it. */
+    "generic_imap.delete_draft": {
+      input: {
+        /**
+         * Drafts folder path from list_folders. Omit to discover the special-use folder.
+         * @minLength 1
+         */
+        folder?: string;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /**
+         * Explicit Trash path from list_folders if automatic discovery is ambiguous.
+         * @minLength 1
+         */
+        trashFolder?: string;
+      };
+      output: {
+        /**
+         * The source folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * The resolved destination folder.
+         * @minLength 1
+         */
+        targetFolder: string;
+        /** UIDVALIDITY of the destination when confirmed by COPYUID. */
+        targetUidValidity: string | null;
+        /** One result for each requested UID. */
+        results: Array<{
+          /**
+           * A UID in this mailbox, not a sequence number.
+           * @minimum 1
+           * @maximum 4294967295
+           */
+          uid: number;
+          /** Per-UID outcome. Inspect unknown results before retrying. */
+          status: "success" | "failed" | "unknown";
+          /** A machine-readable reason for a failed or uncertain result. */
+          reason: string | null;
+          /** The destination UID when confirmed by the server. */
+          targetUid: number | null;
+        }>;
+      };
+    };
     /** Delete one IMAP Mailbox message from a folder. */
     "generic_imap.delete_email": {
       input: {
@@ -30,6 +488,30 @@ declare module "@oomol-lab/connector" {
         uid: number;
         /** Whether the message was deleted. */
         deleted: true;
+      };
+    };
+    /** Delete an empty ordinary IMAP folder without subfolders. Avoid concurrent deliveries: the emptiness check and DELETE are separate commands. */
+    "generic_imap.delete_folder": {
+      input: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+      };
+      output: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /** Whether the folder was deleted. */
+        deleted: boolean;
       };
     };
     /** Download one IMAP Mailbox attachment by IMAP body part identifier. */
@@ -161,6 +643,118 @@ declare module "@oomol-lab/connector" {
         response: string;
       };
     };
+    /** Read a non-deleted draft by UID, including blind recipients and attachment metadata. */
+    "generic_imap.get_draft": {
+      input: {
+        /**
+         * Drafts folder path from list_folders. Omit to discover the special-use folder.
+         * @minLength 1
+         */
+        folder?: string;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+      };
+      output: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /** A lightweight IMAP Mailbox message summary. */
+        summary: {
+          /**
+           * The IMAP UID of the message.
+           * @exclusiveMinimum 0
+           */
+          uid: number;
+          /** The Message-ID header when available. */
+          messageId: string | null;
+          /** The email subject when available. */
+          subject: string | null;
+          /** A normalized email address. */
+          from: {
+            /** The display name when one was provided. */
+            name: string | null;
+            /** The email address when one was provided. */
+            email: string | null;
+          } | null;
+          /** The primary recipients parsed from the message envelope. */
+          to: Array<{
+            /** The display name when one was provided. */
+            name: string | null;
+            /** The email address when one was provided. */
+            email: string | null;
+          }>;
+          /**
+           * The message date as an ISO 8601 timestamp.
+           * @format date-time
+           */
+          date: string | null;
+          /** The IMAP flags currently set on the message. */
+          flags: Array<string>;
+          /** Whether the message has the IMAP Seen flag. */
+          seen: boolean;
+          /** Whether the message has attachment parts. */
+          hasAttachments: boolean;
+          /** The message size in bytes when available. */
+          size: number | null;
+        };
+        /** Carbon-copy recipients. */
+        cc: Array<{
+          /** The display name when one was provided. */
+          name: string | null;
+          /** The email address when one was provided. */
+          email: string | null;
+        }>;
+        /** Blind-carbon-copy recipients. */
+        bcc: Array<{
+          /** The display name when one was provided. */
+          name: string | null;
+          /** The email address when one was provided. */
+          email: string | null;
+        }>;
+        /** Reply-To addresses. */
+        replyTo: Array<{
+          /** The display name when one was provided. */
+          name: string | null;
+          /** The email address when one was provided. */
+          email: string | null;
+        }>;
+        /** Plain text body. */
+        text: string | null;
+        /** HTML body. */
+        html: string | null;
+        /** Whether body content was limited by the fetch budget. */
+        truncated: boolean;
+        /** Attachment metadata. */
+        attachments: Array<{
+          /**
+           * The IMAP body part identifier returned in an attachment metadata item.
+           * @minLength 1
+           */
+          attachmentId: string;
+          /** The attachment filename when available. */
+          filename: string | null;
+          /** The attachment MIME content type when available. */
+          contentType: string | null;
+          /** The attachment size in bytes when available. */
+          size: number | null;
+          /** The attachment Content-ID when available. */
+          contentId: string | null;
+        }>;
+      };
+    };
     /** Fetch and parse one IMAP Mailbox message without marking it as read. */
     "generic_imap.get_email": {
       input: {
@@ -175,6 +769,11 @@ declare module "@oomol-lab/connector" {
          * @exclusiveMinimum 0
          */
         uid: number;
+        /**
+         * Require the UIDVALIDITY returned by get_folder_status for this folder before fetching the message.
+         * @pattern ^[1-9][0-9]*$
+         */
+        expectedUidValidity?: string;
       };
       output: {
         /**
@@ -398,6 +997,33 @@ declare module "@oomol-lab/connector" {
         moved: true;
       };
     };
+    /** Rename one ordinary IMAP folder without subfolders. INBOX and special-use folders are protected. */
+    "generic_imap.rename_folder": {
+      input: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /**
+         * An unused full mailbox path outside the current folder.
+         * @minLength 1
+         */
+        newFolder: string;
+      };
+      output: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /**
+         * An unused full mailbox path outside the current folder.
+         * @minLength 1
+         */
+        newFolder: string;
+      };
+    };
     /** Reply to one IMAP Mailbox email using SMTP reply headers and quoted content. */
     "generic_imap.reply_email": {
       input: Record<string, unknown>;
@@ -410,6 +1036,28 @@ declare module "@oomol-lab/connector" {
         rejected: Array<string>;
         /** The SMTP response text returned by the server. */
         response: string;
+      };
+    };
+    /** Append a new draft without sending. A recipient and subject may be added later in a mail client. Complete encoded message limit: 5 MiB. */
+    "generic_imap.save_draft": {
+      input: Record<string, unknown>;
+      output: {
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /** Whether APPEND was confirmed. Reconcile unknown saves using messageId. */
+        status: "saved" | "unknown";
+        /** Confirmed draft UID, if available. */
+        uid: number | null;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * Generated Message-ID for identifying the saved draft.
+         * @minLength 1
+         */
+        messageId: string;
       };
     };
     /** Search one IMAP Mailbox folder and return lightweight email summaries. */
@@ -518,6 +1166,63 @@ declare module "@oomol-lab/connector" {
         nextBeforeUid: number | null;
       };
     };
+    /** Submit a complete draft via SMTP. Concurrent calls for the same draft can send duplicate emails. Check delivery before retrying, even if the draft was retained. */
+    "generic_imap.send_draft": {
+      input: {
+        /**
+         * Drafts folder path from list_folders. Omit to discover the special-use folder.
+         * @minLength 1
+         */
+        folder?: string;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /** Append an IMAP Sent copy. Off by default to avoid duplicates on servers that save their own copy. */
+        saveToSent?: boolean;
+        /**
+         * Explicit Sent path from list_folders. Providing it enables saveToSent.
+         * @minLength 1
+         */
+        sentFolder?: string;
+      };
+      output: {
+        /** The SMTP Message-ID returned by the mail client. */
+        messageId: string | null;
+        /** Recipient addresses accepted by the SMTP server. */
+        accepted: Array<string>;
+        /** Recipient addresses rejected by the SMTP server. */
+        rejected: Array<string>;
+        /** The SMTP response text returned by the server. */
+        response: string;
+        /**
+         * The full IMAP path using this account's hierarchy delimiter.
+         * @minLength 1
+         */
+        folder: string;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /** SMTP acceptance. Never automatically resend partial or unknown results. */
+        delivery: "sent" | "partial" | "unknown";
+        /** Whether removal of the original draft was confirmed. */
+        cleanup: "removed" | "retained" | "unknown";
+        /** Status of the optional IMAP Sent copy. */
+        sentCopy: "not_requested" | "saved" | "skipped" | "unknown";
+      };
+    };
     /** Send an email through IMAP Mailbox SMTP. */
     "generic_imap.send_email": {
       input: Record<string, unknown>;
@@ -530,6 +1235,47 @@ declare module "@oomol-lab/connector" {
         rejected: Array<string>;
         /** The SMTP response text returned by the server. */
         response: string;
+      };
+    };
+    /** Star or unstar one email without changing other flags. */
+    "generic_imap.set_email_flag": {
+      input: {
+        /**
+         * The IMAP folder path returned by list_folders.
+         * @minLength 1
+         * @default "INBOX"
+         */
+        folder?: string;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /**
+         * Require this folder's UIDVALIDITY from get_folder_status before accessing any UIDs.
+         * @pattern ^[1-9][0-9]{0,9}$
+         */
+        expectedUidValidity?: string;
+        /** Whether to set the IMAP Flagged flag. */
+        flagged: boolean;
+      };
+      output: {
+        /**
+         * The selected folder.
+         * @minLength 1
+         */
+        folder: string;
+        /** UIDVALIDITY of the selected folder, when reported. */
+        uidValidity: string | null;
+        /**
+         * A UID in this mailbox, not a sequence number.
+         * @minimum 1
+         * @maximum 4294967295
+         */
+        uid: number;
+        /** Whether to set the IMAP Flagged flag. */
+        flagged: boolean;
       };
     };
   }

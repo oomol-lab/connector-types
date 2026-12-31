@@ -115,7 +115,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.delete_vectors": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -178,7 +178,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.fetch_vectors": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -236,7 +236,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.get_index_stats": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -280,7 +280,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.list_vector_ids": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -319,7 +319,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.query_vectors": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -382,7 +382,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.update_vector": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;
@@ -438,7 +438,7 @@ declare module "@oomol-lab/connector" {
     "pinecone.upsert_vectors": {
       input: {
         /**
-         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io.
+         * The full Pinecone index host URL used for data-plane operations, such as https://example.svc.us-east-1-aws.pinecone.io. Only HTTPS subdomains of pinecone.io on port 443 are accepted.
          * @format uri
          */
         indexHost: string;

@@ -175,17 +175,17 @@ declare module "@oomol-lab/connector" {
         /** PM10 value returned by APIVerve. */
         pm10: number;
         /** Carbon monoxide value returned by APIVerve. */
-        carbonMonoxide: number;
+        carbonMonoxide: number | null;
         /** Ozone value returned by APIVerve. */
-        ozone: number;
+        ozone: number | null;
         /** Nitrogen dioxide value returned by APIVerve. */
-        nitrogenDioxide: number;
+        nitrogenDioxide: number | null;
         /** Sulfur dioxide value returned by APIVerve. */
-        sulfurDioxide: number;
+        sulfurDioxide: number | null;
         /** US EPA air quality index returned by APIVerve. */
-        usEpaIndex: number;
+        usEpaIndex: number | null;
         /** GB DEFRA air quality index returned by APIVerve. */
-        gbDefraIndex: number;
+        gbDefraIndex: number | null;
         /** Health recommendation returned by APIVerve. */
         recommendation: string;
         /** City name returned by APIVerve when present. */
@@ -206,7 +206,7 @@ declare module "@oomol-lab/connector" {
         /** Distance in kilometers returned by APIVerve. */
         distanceKm: number;
         /** Distance in nautical miles returned by APIVerve. */
-        distanceNauticalMiles: number;
+        distanceNauticalMiles: number | null;
         /** Estimated flight time returned by APIVerve. */
         estimatedFlightTime: string;
         /** Timezone difference in hours returned by APIVerve. */
@@ -241,7 +241,7 @@ declare module "@oomol-lab/connector" {
           longitude: number;
           /** Airport timezone returned by APIVerve. */
           timezone: string | null;
-        };
+        } | null;
         /** The second airport returned by APIVerve. */
         airport2: {
           /** Airport name returned by APIVerve. */
@@ -264,7 +264,7 @@ declare module "@oomol-lab/connector" {
           longitude: number;
           /** Airport timezone returned by APIVerve. */
           timezone: string | null;
-        };
+        } | null;
       };
     };
     /** Get definitions for a word using APIVerve Dictionary. */
@@ -344,9 +344,9 @@ declare module "@oomol-lab/connector" {
         /** Airport elevation returned by APIVerve. */
         elevation: number | null;
         /** Airport latitude returned by APIVerve. */
-        latitude: number;
+        latitude: number | null;
         /** Airport longitude returned by APIVerve. */
-        longitude: number;
+        longitude: number | null;
         /** Airport timezone returned by APIVerve. */
         timezone: string | null;
         /** City metadata returned by APIVerve when present. */

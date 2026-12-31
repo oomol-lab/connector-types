@@ -77,7 +77,7 @@ declare module "@oomol-lab/connector" {
         /** The seed used by the task. */
         seed?: number;
         /** The generated video resolution. */
-        resolution?: "480p" | "720p" | "1080p";
+        resolution?: "480p" | "720p" | "1080p" | "4k";
         /** The generated video aspect ratio. */
         ratio?: "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "21:9" | "adaptive";
         /** The generated video duration in seconds. */
@@ -261,7 +261,7 @@ declare module "@oomol-lab/connector" {
           /** The seed used by the task. */
           seed?: number;
           /** The generated video resolution. */
-          resolution?: "480p" | "720p" | "1080p";
+          resolution?: "480p" | "720p" | "1080p" | "4k";
           /** The generated video aspect ratio. */
           ratio?: "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "21:9" | "adaptive";
           /** The generated video duration in seconds. */

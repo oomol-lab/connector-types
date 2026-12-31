@@ -2,522 +2,919 @@ import "@oomol-lab/connector";
 
 declare module "@oomol-lab/connector" {
   interface ActionRegistry {
-    /** Delete a HeyGen asset that is no longer needed. */
+    /** Create a workspace folder for generated videos. */
+    "heygen.create_folder": {
+      input: {
+        /**
+         * Folder name.
+         * @minLength 1
+         */
+        name: string;
+        /**
+         * Parent folder ID. Omit for the root.
+         * @minLength 1
+         */
+        parent_id?: string;
+        /** Folder type. */
+        type?: "mixed" | "video" | "video_translate";
+        /**
+         * Reuse this key only to retry the same request within 24 hours.
+         * @minLength 1
+         * @maxLength 255
+         * @pattern ^[A-Za-z0-9_:.-]+$
+         */
+        idempotency_key?: string;
+      };
+      output: {
+        /**
+         * Workspace folder ID.
+         * @minLength 1
+         */
+        folder_id: string;
+        /** Resource name. */
+        name: string;
+        /** Parent folder ID. */
+        parent_id?: string | null;
+        /** Folder type. */
+        type: string;
+        /** Whether the folder is in the trash. */
+        is_trash: boolean;
+        [key: string]: unknown;
+      };
+    };
+    /** Delete an uploaded asset. */
     "heygen.delete_asset": {
       input: {
         /**
-         * The HeyGen asset ID to delete.
+         * Uploaded asset ID.
          * @minLength 1
          */
-        assetId: string;
+        asset_id: string;
       };
       output: {
         /**
-         * The deleted HeyGen asset ID.
+         * Uploaded asset ID.
          * @minLength 1
          */
-        assetId: string;
-        /** Whether HeyGen accepted the asset deletion request. */
-        deleted: boolean;
-        /** The deleted asset object when returned by HeyGen. */
-        asset: Record<string, unknown> | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        id: string;
+        [key: string]: unknown;
       };
     };
-    /** Delete a generated or translated HeyGen video that is no longer needed. */
+    /** Delete a video by ID. */
     "heygen.delete_video": {
       input: {
         /**
-         * The HeyGen video ID to delete.
+         * HeyGen video ID.
          * @minLength 1
          */
-        videoId: string;
-        /** The video category, either heygen_video or video_translate. */
-        type?: "heygen_video" | "video_translate";
+        video_id: string;
       };
       output: {
         /**
-         * The HeyGen video ID requested for deletion.
+         * HeyGen video ID.
          * @minLength 1
          */
-        videoId: string;
-        /** Whether HeyGen reported the video as deleted. */
-        deleted: boolean;
-        /** The video IDs HeyGen reported as successfully deleted. */
-        deletedVideoIds: Array<string>;
-        /** The video IDs HeyGen reported as failed. */
-        failedVideoIds: Array<string>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        id: string;
+        /** Whether the video was deleted. */
+        deleted?: boolean;
+        [key: string]: unknown;
       };
     };
-    /** Start an asynchronous HeyGen template video generation job with explicit template variables. */
+    /** Render a video using template variables. */
     "heygen.generate_template_video": {
       input: {
         /**
-         * The HeyGen template ID to generate from.
+         * Reuse this key only to retry the same request within 24 hours.
          * @minLength 1
+         * @maxLength 255
+         * @pattern ^[A-Za-z0-9_:.-]+$
          */
-        templateId: string;
-        /** Template variables keyed by the exact variable names returned by the template detail endpoint. */
-        variables: Record<string, Record<string, unknown>>;
+        idempotency_key?: string;
         /**
-         * The optional title for the generated video.
+         * Video title.
          * @minLength 1
          */
         title?: string;
-        /** Whether HeyGen should run the request in test mode. */
-        test?: boolean;
-        /** Whether HeyGen should add captions to the video. */
+        /** Destination folder ID. Empty selects the root. */
+        folder_id?: string;
+        /**
+         * Webhook URL for video results.
+         * @format uri
+         */
+        callback_url?: string;
+        /**
+         * Identifier echoed in webhook events.
+         * @minLength 1
+         */
+        callback_id?: string;
+        /**
+         * Glossary for custom pronunciations.
+         * @minLength 1
+         */
+        brand_glossary_id?: string;
+        /**
+         * Template ID from list_templates.
+         * @minLength 1
+         */
+        template_id: string;
+        /** Edit the variables returned by get_template, preserving names and types. */
+        variables: Record<string, {
+            /** Text variable. */
+            type: "text";
+            /**
+             * Replacement text.
+             * @minLength 1
+             * @maxLength 10000
+             */
+            content: string;
+            [key: string]: unknown;
+          } | {
+            /** Character variable. */
+            type: "character";
+            /**
+             * Look ID from list_avatar_looks.
+             * @minLength 1
+             */
+            avatar_id: string;
+            [key: string]: unknown;
+          } | {
+            /** Voice variable. */
+            type: "voice";
+            /**
+             * Voice ID from list_voices.
+             * @minLength 1
+             */
+            voice_id: string;
+            /**
+             * Native locale.
+             * @minLength 1
+             */
+            locale?: string;
+            [key: string]: unknown;
+          } | {
+            /** Media variable type. */
+            type: "image" | "video" | "audio";
+            /** A public URL, uploaded asset or inline file. */
+            asset: {
+              /** URL source. */
+              type: "url";
+              /**
+               * Public media URL.
+               * @format uri
+               */
+              url: string;
+            } | {
+              /** Asset source. */
+              type: "asset_id";
+              /**
+               * Uploaded asset ID.
+               * @minLength 1
+               */
+              asset_id: string;
+            } | {
+              /** Base64 source. */
+              type: "base64";
+              /**
+               * MIME type.
+               * @minLength 1
+               */
+              media_type: string;
+              /**
+               * Base64 content.
+               * @minLength 1
+               */
+              data: string;
+            };
+            [key: string]: unknown;
+          }>;
+        /** Burn captions into the video. */
         caption?: boolean;
-        /** The optional video dimension configuration. */
+        /** Subtitle style settings. Implies captions. */
+        subtitles?: Record<string, unknown>;
+        /** Dimensions matching the template aspect ratio. */
         dimension?: {
           /**
-           * The output video width in pixels.
-           * @exclusiveMinimum 0
+           * Width in pixels.
+           * @minimum 128
+           * @maximum 4096
            */
-          width?: number;
+          width: number;
           /**
-           * The output video height in pixels.
-           * @exclusiveMinimum 0
+           * Height in pixels.
+           * @minimum 128
+           * @maximum 4096
            */
-          height?: number;
+          height: number;
         };
-        /** Whether to include a GIF preview URL in the webhook response. */
-        includeGif?: boolean;
-        /** Whether to make the video publicly shareable immediately after creation. */
-        enableSharing?: boolean;
-        /**
-         * The HeyGen folder ID where the video should be stored.
-         * @minLength 1
-         */
-        folderId?: string;
-        /**
-         * The Brand Glossary ID used for translation and pronunciation rules.
-         * @minLength 1
-         */
-        brandVoiceId?: string;
-        /**
-         * The URL HeyGen should notify when video rendering is complete.
-         * @minLength 1
-         */
-        callbackUrl?: string;
-        /** Whether replaced text elements should be vertically centered. */
-        keepTextVerticallyCentered?: boolean;
+        /** Frames per second. */
+        fps?: 25 | 30 | 60;
+        /** Ordered scene IDs. Repeats are allowed. */
+        scene_ids?: Array<string>;
+        /** Move background tracks with scenes. */
+        reorder_music?: boolean;
+        /** Center replacement text vertically. */
+        keep_text_vertically_centered?: boolean;
+        /** Include a GIF preview in the webhook. */
+        include_gif?: boolean;
+        /** Make the share page public. Defaults to false. */
+        enable_sharing?: boolean;
       };
       output: {
         /**
-         * The generated HeyGen video ID.
+         * HeyGen video ID.
          * @minLength 1
          */
-        videoId: string;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        video_id: string;
+        /** Initial rendering state. */
+        status: string;
+        [key: string]: unknown;
       };
     };
-    /** Start an asynchronous HeyGen avatar video generation job and return the generated video ID. */
+    /** Render an avatar, image, cinematic shot or multi-scene video. */
     "heygen.generate_video": {
-      input: {
+      input: Record<string, unknown> | {
         /**
-         * The scenes to generate into a video.
-         * @minItems 1
+         * Reuse this key only to retry the same request within 24 hours.
+         * @minLength 1
+         * @maxLength 255
+         * @pattern ^[A-Za-z0-9_:.-]+$
          */
-        videoInputs: Array<{
-          /** The character configuration for a HeyGen video scene. */
-          character: {
-            /** The character type, either avatar or talking_photo. */
-            type?: "avatar" | "talking_photo";
+        idempotency_key?: string;
+        /**
+         * Video title.
+         * @minLength 1
+         */
+        title?: string;
+        /** Destination folder ID. Empty selects the root. */
+        folder_id?: string;
+        /**
+         * Webhook URL for video results.
+         * @format uri
+         */
+        callback_url?: string;
+        /**
+         * Identifier echoed in webhook events.
+         * @minLength 1
+         */
+        callback_id?: string;
+        /**
+         * Glossary for custom pronunciations.
+         * @minLength 1
+         */
+        brand_glossary_id?: string;
+        /** Output resolution. */
+        resolution?: "720p" | "1080p" | "4k";
+        /** Output aspect ratio. */
+        aspect_ratio?: "16:9" | "9:16" | "4:5" | "5:4" | "1:1" | "auto";
+        /** Rendering priority. */
+        service_tier?: "default" | "fast";
+        /** Caption file_format and style. */
+        caption?: Record<string, unknown>;
+        /** Watermark settings. */
+        watermark?: Record<string, unknown>;
+        /** Studio mode. */
+        type: "studio";
+        /**
+         * Scenes in playback order.
+         * @minItems 1
+         * @maxItems 50
+         */
+        scenes: Array<{
+          /** Avatar scene type. */
+          type: "avatar_video";
+          /** Avatar settings including one audio source and optional voice_id, engine and background. */
+          input: Record<string, unknown>;
+        } | {
+          /** Scene media type. */
+          type: "image" | "video";
+          /** A public URL, uploaded asset or inline file. */
+          source: {
+            /** URL source. */
+            type: "url";
             /**
-             * The HeyGen avatar ID to use for this scene.
+             * Public media URL.
+             * @format uri
+             */
+            url: string;
+          } | {
+            /** Asset source. */
+            type: "asset_id";
+            /**
+             * Uploaded asset ID.
              * @minLength 1
              */
-            avatarId?: string;
+            asset_id: string;
+          } | {
+            /** Base64 source. */
+            type: "base64";
             /**
-             * The avatar rendering style, such as normal.
+             * MIME type.
              * @minLength 1
              */
-            avatarStyle?: string;
+            media_type: string;
             /**
-             * The HeyGen talking photo ID to use for this scene.
+             * Base64 content.
              * @minLength 1
              */
-            talkingPhotoId?: string;
-            /** The optional character scale for this scene. */
-            scale?: number;
-            [key: string]: unknown;
-          };
-          /** The voice or audio configuration for a HeyGen video scene. */
-          voice: {
-            /** The voice input type, either text or audio. */
-            type?: "text" | "audio";
-            /**
-             * The HeyGen voice ID to use for narration.
-             * @minLength 1
-             */
-            voiceId?: string;
-            /**
-             * The text that HeyGen should synthesize.
-             * @minLength 1
-             */
-            inputText?: string;
-            /**
-             * The audio URL to use when the voice type is audio.
-             * @minLength 1
-             */
-            audioUrl?: string;
-            /**
-             * The uploaded audio asset ID to use when the voice type is audio.
-             * @minLength 1
-             */
-            audioAssetId?: string;
-            /** The optional speech speed multiplier. */
-            speed?: number;
-            /** The optional voice pitch adjustment. */
-            pitch?: number;
-            [key: string]: unknown;
-          };
-          /** The optional background configuration for a HeyGen video scene. */
-          background?: {
-            /** The background type: color, image, or video. */
-            type: "color" | "image" | "video";
-            /**
-             * The hex color value when the background type is color.
-             * @minLength 1
-             */
-            value?: string;
-            /**
-             * The background image or video URL.
-             * @minLength 1
-             */
-            url?: string;
-            /**
-             * The uploaded image asset ID for image backgrounds.
-             * @minLength 1
-             */
-            imageAssetId?: string;
-            /**
-             * The uploaded video asset ID for video backgrounds.
-             * @minLength 1
-             */
-            videoAssetId?: string;
-            /** How the background media should fit the scene. */
-            fit?: "crop" | "cover" | "contain" | "none";
-            /** The video background playback style. */
-            playStyle?: "freeze" | "loop" | "fit_to_scene" | "full_video";
-            [key: string]: unknown;
+            data: string;
           };
           [key: string]: unknown;
         }>;
+      } | {
         /**
-         * The optional title for the generated video.
+         * Reuse this key only to retry the same request within 24 hours.
+         * @minLength 1
+         * @maxLength 255
+         * @pattern ^[A-Za-z0-9_:.-]+$
+         */
+        idempotency_key?: string;
+        /**
+         * Video title.
          * @minLength 1
          */
         title?: string;
-        /** Whether HeyGen should run the request in test mode. */
-        test?: boolean;
-        /** Whether HeyGen should add captions to the video. */
-        caption?: boolean;
+        /** Destination folder ID. Empty selects the root. */
+        folder_id?: string;
+        /** Cinematic mode. */
+        type: "cinematic_avatar";
         /**
-         * An optional callback identifier returned in webhooks.
+         * Describe the shot.
          * @minLength 1
          */
-        callbackId?: string;
+        prompt: string;
         /**
-         * The URL HeyGen should notify when video rendering is complete.
-         * @minLength 1
+         * One to three looks as visual references.
+         * @minItems 1
+         * @maxItems 3
          */
-        callbackUrl?: string;
-        /**
-         * The target aspect ratio, such as 16:9 or 9:16.
-         * @minLength 1
-         */
-        aspectRatio?: string;
-        /** The optional video dimension configuration. */
-        dimension?: {
+        avatar_id: Array<string>;
+        /** Additional reference media. */
+        references?: Array<{
+          /** URL source. */
+          type: "url";
           /**
-           * The output video width in pixels.
-           * @exclusiveMinimum 0
+           * Public media URL.
+           * @format uri
            */
-          width?: number;
+          url: string;
+        } | {
+          /** Asset source. */
+          type: "asset_id";
           /**
-           * The output video height in pixels.
-           * @exclusiveMinimum 0
+           * Uploaded asset ID.
+           * @minLength 1
            */
-          height?: number;
-        };
+          asset_id: string;
+        } | {
+          /** Base64 source. */
+          type: "base64";
+          /**
+           * MIME type.
+           * @minLength 1
+           */
+          media_type: string;
+          /**
+           * Base64 content.
+           * @minLength 1
+           */
+          data: string;
+        }>;
+        /** Video model. */
+        model?: "seedance_2" | "heygen_video_1";
+        /** Output aspect ratio. */
+        aspect_ratio?: "16:9" | "9:16" | "1:1";
+        /** Output resolution. */
+        resolution?: "720p" | "1080p";
+        /** Use the default duration and omit duration. */
+        auto_duration?: boolean;
         /**
-         * The HeyGen folder ID where the video should be stored.
-         * @minLength 1
+         * Seconds, at least 5 for heygen_video_1.
+         * @minimum 4
+         * @maximum 15
          */
-        folderId?: string;
+        duration?: number;
+        /** Enhance the prompt before rendering. */
+        enhance_prompt?: boolean;
       };
       output: {
         /**
-         * The generated HeyGen video ID.
+         * HeyGen video ID.
          * @minLength 1
          */
-        videoId: string;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        video_id: string;
+        /** Initial rendering state. */
+        status: string;
+        [key: string]: unknown;
       };
     };
-    /** Retrieve details for a single HeyGen avatar by avatar ID. */
-    "heygen.get_avatar": {
+    /** Get an uploaded asset by ID. */
+    "heygen.get_asset": {
       input: {
         /**
-         * The unique HeyGen avatar ID to retrieve.
+         * Uploaded asset ID.
          * @minLength 1
          */
-        avatarId: string;
+        asset_id: string;
       };
       output: {
-        /** The HeyGen avatar detail object. */
-        avatar: Record<string, unknown>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /**
+         * Uploaded asset ID.
+         * @minLength 1
+         */
+        id: string;
+        /** Resource name. */
+        name: string;
+        /** Workspace username. */
+        owner: string;
+        /** Asset type. */
+        type: string;
+        /** Asset URL. */
+        url?: string | null;
+        [key: string]: unknown;
       };
     };
-    /** Retrieve profile information for the HeyGen account associated with the API key. */
+    /** Read an avatar group and its training status. */
+    "heygen.get_avatar_group": {
+      input: {
+        /**
+         * Avatar group ID.
+         * @minLength 1
+         */
+        group_id: string;
+      };
+      output: {
+        /**
+         * Avatar group ID.
+         * @minLength 1
+         */
+        id: string;
+        /** Resource name. */
+        name: string;
+        /** Number of looks. */
+        looks_count: number;
+        [key: string]: unknown;
+      };
+    };
+    /** Check a look, its supported engines and default voice. */
+    "heygen.get_avatar_look": {
+      input: {
+        /**
+         * Look ID from list_avatar_looks.
+         * @minLength 1
+         */
+        look_id: string;
+      };
+      output: {
+        /**
+         * Look ID from list_avatar_looks.
+         * @minLength 1
+         */
+        id: string;
+        /** Resource name. */
+        name: string;
+        /** Avatar type. */
+        avatar_type: string;
+        /** Default narration voice. */
+        default_voice_id?: string | null;
+        /** Available rendering engines. */
+        supported_api_engines?: Array<string>;
+        [key: string]: unknown;
+      };
+    };
+    /** Get the current user and remaining balance or credits for their billing plan. */
     "heygen.get_current_user": {
       input: Record<string, never>;
       output: {
-        /** The current HeyGen user object. */
-        user: Record<string, unknown>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /** Workspace username. */
+        username: string;
+        /** Account email. */
+        email: string | null;
+        /** Billing model. */
+        billing_type?: string | null;
+        /** Wallet currency and remaining_balance. */
+        wallet?: Record<string, unknown> | null;
+        /** Subscription plan and credits. */
+        subscription?: Record<string, unknown> | null;
+        /** Spending, cap and remaining_credits. */
+        usage_based?: Record<string, unknown> | null;
+        [key: string]: unknown;
       };
     };
-    /** Retrieve the remaining generation quota for the authenticated HeyGen account. */
-    "heygen.get_remaining_quota": {
-      input: Record<string, never>;
-      output: {
-        /** The HeyGen quota object. */
-        quota: Record<string, unknown>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
-      };
-    };
-    /** Retrieve a public share URL for a rendered HeyGen video by video ID. */
-    "heygen.get_shareable_video_url": {
+    /** Check a folder by ID, including its trash status. */
+    "heygen.get_folder": {
       input: {
         /**
-         * The HeyGen video ID returned by a generation request.
+         * Workspace folder ID.
          * @minLength 1
          */
-        videoId: string;
+        folder_id: string;
       };
       output: {
-        /** The public HeyGen share URL when available. */
-        shareableUrl: string | null;
-        /** The raw HeyGen response data value. */
-        raw: unknown;
+        /**
+         * Workspace folder ID.
+         * @minLength 1
+         */
+        folder_id: string;
+        /** Resource name. */
+        name: string;
+        /** Parent folder ID. */
+        parent_id?: string | null;
+        /** Folder type. */
+        type: string;
+        /** Whether the folder is in the trash. */
+        is_trash: boolean;
+        [key: string]: unknown;
       };
     };
-    /** Retrieve variable definitions and metadata for a single HeyGen template. */
+    /** Read template scenes and variable defaults before rendering. */
     "heygen.get_template": {
       input: {
         /**
-         * The unique HeyGen template ID to retrieve.
+         * Template ID from list_templates.
          * @minLength 1
          */
-        templateId: string;
+        template_id: string;
       };
       output: {
-        /** The HeyGen template detail object. */
-        template: Record<string, unknown>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /**
+         * Template ID from list_templates.
+         * @minLength 1
+         */
+        id: string;
+        /** Named defaults for generate_template_video. */
+        variables?: Record<string, unknown>;
+        [key: string]: unknown;
       };
     };
-    /** Retrieve processing status and download URLs for a HeyGen video by video ID. */
+    /** Check rendering progress and get video links or failure details. */
     "heygen.get_video_status": {
       input: {
         /**
-         * The HeyGen video ID returned by a generation request.
+         * HeyGen video ID.
          * @minLength 1
          */
-        videoId: string;
+        video_id: string;
       };
       output: {
-        /** The HeyGen video ID when returned by the API. */
-        videoId: string | null;
-        /** The current processing status of the video. */
-        status: string | null;
-        /** The rendered video URL when available. */
-        videoUrl: string | null;
-        /** The rendered video thumbnail URL when available. */
-        thumbnailUrl: string | null;
-        /** The rendered video duration when available. */
-        duration: number | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /**
+         * HeyGen video ID.
+         * @minLength 1
+         */
+        id: string;
+        /** Rendering state, typically pending, processing, completed or failed. */
+        status: string;
+        /** Download URL when complete. */
+        video_url?: string | null;
+        /** HeyGen video page. Access depends on sharing settings. */
+        video_page_url?: string | null;
+        /** Thumbnail URL. */
+        thumbnail_url?: string | null;
+        /** Subtitle URL. */
+        subtitle_url?: string | null;
+        /** Captioned video URL. */
+        captioned_video_url?: string | null;
+        /** GIF preview URL. */
+        gif_url?: string | null;
+        /** Duration in seconds. */
+        duration?: number | null;
+        /** Failure code. */
+        failure_code?: string | null;
+        /** Reason for failure. */
+        failure_message?: string | null;
+        [key: string]: unknown;
       };
     };
-    /** List uploaded HeyGen image, video, and audio assets so they can be reused in video generation. */
+    /** List a workspace member's uploaded assets. */
     "heygen.list_assets": {
       input: {
         /**
-         * The maximum number of assets to return, from 0 to 100. Use 0 to request no assets, or omit this field to use HeyGen's server default.
-         * @minimum 0
+         * Maximum page size.
+         * @minimum 1
          * @maximum 100
          */
         limit?: number;
         /**
-         * The pagination token returned by a previous request.
+         * Use next_token with the same filters.
          * @minLength 1
          */
         token?: string;
-        /** The asset type to list: image, video, or audio. */
-        fileType?: "image" | "video" | "audio";
         /**
-         * The HeyGen folder ID to list assets from.
+         * Workspace username. Defaults to the current user.
          * @minLength 1
          */
-        folderId?: string;
+        username?: string;
+        /** Folder ID. An empty string selects the root. */
+        folder_id?: string;
       };
       output: {
-        /** The asset resources returned by HeyGen. */
-        assets: Array<Record<string, unknown>>;
-        /** The total asset count when HeyGen includes it, otherwise null. */
-        totalCount: number | null;
-        /** The pagination token for the next page, or null when there is no next page. */
-        nextToken: string | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * Uploaded asset ID.
+           * @minLength 1
+           */
+          id: string;
+          /** Resource name. */
+          name: string;
+          /** Workspace username. */
+          owner: string;
+          /** Asset type. */
+          type: string;
+          /** Asset URL. */
+          url?: string | null;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
       };
     };
-    /** List HeyGen avatars and talking photos available for video generation. */
-    "heygen.list_avatars": {
-      input: Record<string, never>;
-      output: {
-        /** The avatar resources returned by HeyGen. */
-        avatars: Array<Record<string, unknown>>;
-        /** The talking photo resources returned by HeyGen. */
-        talkingPhotos: Array<Record<string, unknown>>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
-      };
-    };
-    /** List HeyGen folders and folder IDs that can be used with HeyGen video generation inputs. */
-    "heygen.list_folders": {
+    /** List avatar groups before selecting a look. */
+    "heygen.list_avatar_groups": {
       input: {
         /**
-         * The maximum number of folders to return, from 0 to 100.
-         * @minimum 0
+         * Maximum page size.
+         * @minimum 1
+         * @maximum 50
+         */
+        limit?: number;
+        /**
+         * Use next_token with the same filters.
+         * @minLength 1
+         */
+        token?: string;
+        /** Filter by avatar ownership. */
+        ownership?: "public" | "private";
+      };
+      output: {
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * Avatar group ID.
+           * @minLength 1
+           */
+          id: string;
+          /** Resource name. */
+          name: string;
+          /** Number of looks. */
+          looks_count: number;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** Find looks to use as avatar_id in videos. */
+    "heygen.list_avatar_looks": {
+      input: {
+        /**
+         * Maximum page size.
+         * @minimum 1
+         * @maximum 50
+         */
+        limit?: number;
+        /**
+         * Use next_token with the same filters.
+         * @minLength 1
+         */
+        token?: string;
+        /** Filter by avatar ownership. */
+        ownership?: "public" | "private";
+        /**
+         * Avatar group ID.
+         * @minLength 1
+         */
+        group_id?: string;
+        /** Filter by avatar type. */
+        avatar_type?: "studio_avatar" | "digital_twin" | "photo_avatar";
+      };
+      output: {
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * Look ID from list_avatar_looks.
+           * @minLength 1
+           */
+          id: string;
+          /** Resource name. */
+          name: string;
+          /** Avatar type. */
+          avatar_type: string;
+          /** Default narration voice. */
+          default_voice_id?: string | null;
+          /** Available rendering engines. */
+          supported_api_engines?: Array<string>;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
+      };
+    };
+    /** List templates available for API rendering. */
+    "heygen.list_templates": {
+      input: {
+        /**
+         * Maximum page size.
+         * @minimum 1
          * @maximum 100
          */
         limit?: number;
         /**
-         * The parent folder ID to filter by.
-         * @minLength 1
-         */
-        parentId?: string;
-        /**
-         * The full or partial folder name to search for.
-         * @minLength 1
-         */
-        nameFilter?: string;
-        /** Whether to list folders in the trash. */
-        isTrash?: boolean;
-        /**
-         * The pagination token returned by a previous request.
+         * Use next_token with the same filters.
          * @minLength 1
          */
         token?: string;
       };
       output: {
-        /** The folder resources returned by HeyGen. */
-        folders: Array<Record<string, unknown>>;
-        /** The total folder count when HeyGen includes it, otherwise null. */
-        totalCount: number | null;
-        /** The pagination token for the next page, or null when there is no next page. */
-        nextToken: string | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * Template ID from list_templates.
+           * @minLength 1
+           */
+          id: string;
+          /** Resource name. */
+          name: string;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
       };
     };
-    /** List HeyGen templates created under the authenticated account. */
-    "heygen.list_templates": {
-      input: Record<string, never>;
-      output: {
-        /** The template resources returned by HeyGen. */
-        templates: Array<Record<string, unknown>>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
-      };
-    };
-    /** List generated HeyGen videos for historical result management. */
+    /** List videos by folder or title. */
     "heygen.list_videos": {
       input: {
         /**
-         * The maximum number of videos to return, from 0 to 100.
-         * @minimum 0
+         * Maximum page size.
+         * @minimum 1
          * @maximum 100
          */
         limit?: number;
         /**
-         * The pagination token returned by a previous request.
+         * Use next_token with the same filters.
          * @minLength 1
          */
         token?: string;
+        /** Filter by folder ID. */
+        folder_id?: string;
         /**
-         * The HeyGen folder ID to list videos from.
-         * @minLength 1
-         */
-        folderId?: string;
-        /**
-         * The video title to search for.
+         * Part of the title.
          * @minLength 1
          */
         title?: string;
       };
       output: {
-        /** The video resources returned by HeyGen. */
-        videos: Array<Record<string, unknown>>;
-        /** The total video count when HeyGen includes it, otherwise null. */
-        totalCount: number | null;
-        /** The pagination token for the next page, or null when there is no next page. */
-        nextToken: string | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * HeyGen video ID.
+           * @minLength 1
+           */
+          id: string;
+          /** Rendering state, typically pending, processing, completed or failed. */
+          status: string;
+          /** Download URL when complete. */
+          video_url?: string | null;
+          /** HeyGen video page. Access depends on sharing settings. */
+          video_page_url?: string | null;
+          /** Thumbnail URL. */
+          thumbnail_url?: string | null;
+          /** Subtitle URL. */
+          subtitle_url?: string | null;
+          /** Captioned video URL. */
+          captioned_video_url?: string | null;
+          /** GIF preview URL. */
+          gif_url?: string | null;
+          /** Duration in seconds. */
+          duration?: number | null;
+          /** Failure code. */
+          failure_code?: string | null;
+          /** Reason for failure. */
+          failure_message?: string | null;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
       };
     };
-    /** List HeyGen voices available for video narration. */
+    /** Find narration voices. Choose public to search the HeyGen library. */
     "heygen.list_voices": {
-      input: Record<string, never>;
+      input: {
+        /**
+         * Maximum page size.
+         * @minimum 1
+         * @maximum 100
+         */
+        limit?: number;
+        /**
+         * Use next_token with the same filters.
+         * @minLength 1
+         */
+        token?: string;
+        /** Defaults to private. Public pages contain up to 50 voices. */
+        type?: "private" | "public";
+        /**
+         * Public voice language code.
+         * @minLength 1
+         */
+        language?: string;
+        /**
+         * Native locale.
+         * @minLength 1
+         */
+        locale?: string;
+        /** Voice gender. */
+        gender?: "male" | "female";
+        /**
+         * Age category.
+         * @minLength 1
+         */
+        age?: string;
+        /**
+         * Up to 25 comma-separated tags.
+         * @minLength 1
+         */
+        tags?: string;
+        /**
+         * Search public voices.
+         * @minLength 1
+         */
+        query?: string;
+      };
       output: {
-        /** The voice resources returned by HeyGen. */
-        voices: Array<Record<string, unknown>>;
-        /** The total voice count when HeyGen includes it, otherwise null. */
-        totalCount: number | null;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        /** Results on this page. */
+        data: Array<{
+          /**
+           * Voice ID from list_voices.
+           * @minLength 1
+           */
+          voice_id: string;
+          /** Resource name. */
+          name: string;
+          /** Audio preview URL. */
+          preview_audio_url?: string | null;
+          [key: string]: unknown;
+        }>;
+        /** Continue even after an empty page when true. */
+        has_more: boolean;
+        /** Cursor for the next request. */
+        next_token: string | null;
+        [key: string]: unknown;
       };
     };
-    /** Upload an image, video, or audio file to HeyGen and return an asset ID usable in video generation. */
+    /** Upload an image, video, audio, PDF or SRT file to HeyGen. */
     "heygen.upload_asset": {
       input: {
         /**
-         * The media file content encoded as a Base64 string.
+         * Public download URL. Maximum 50 MB, or 32 MB for images.
+         * @format uri
+         */
+        file_url: string;
+        /**
+         * File name with extension. Defaults to the URL file name.
          * @minLength 1
          */
-        contentBase64: string;
-        /** The MIME type of the media file to upload. */
-        mimeType: "image/png" | "image/jpeg" | "video/mp4" | "video/webm" | "audio/mpeg";
+        filename?: string;
+        /**
+         * Override the downloaded MIME type.
+         * @minLength 1
+         */
+        mime_type?: string;
+        /**
+         * Reuse this key only to retry the same request within 24 hours.
+         * @minLength 1
+         * @maxLength 255
+         * @pattern ^[A-Za-z0-9_:.-]+$
+         */
+        idempotency_key?: string;
       };
       output: {
         /**
-         * The uploaded HeyGen asset ID.
+         * Uploaded asset ID.
          * @minLength 1
          */
-        assetId: string;
-        /** The public or hosted asset URL when returned by HeyGen. */
-        url: string | null;
-        /** The uploaded asset object returned by HeyGen. */
-        asset: Record<string, unknown>;
-        /** The raw HeyGen response data object. */
-        raw: Record<string, unknown>;
+        asset_id: string;
+        /** Asset URL. */
+        url: string;
+        /** MIME type. */
+        mime_type: string;
+        /** File size in bytes. */
+        size_bytes: number;
+        [key: string]: unknown;
       };
     };
   }

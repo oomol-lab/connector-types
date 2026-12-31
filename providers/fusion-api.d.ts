@@ -175,6 +175,63 @@ declare module "@oomol-lab/connector" {
       };
       output: Record<string, unknown>;
     };
+    /** Synthesize speech from text in real time with Doubao */
+    "fusion-api.doubao_tts_generate": {
+      input: {
+        /**
+         * Text content to synthesize into speech, up to 10,000 characters.
+         * @minLength 1
+         * @maxLength 10000
+         * @example "你好，欢迎使用豆包语音合成服务。"
+         */
+        text: string;
+        /**
+         * Speaker ID supporting Doubao TTS 2.0 and 1.0 voices.
+         * @minLength 1
+         * @example "zh_female_vv_uranus_bigtts"
+         */
+        voice: string;
+        /**
+         * Audio output format: mp3, wav, pcm, or ogg_opus.
+         * @default "mp3"
+         * @example "mp3"
+         */
+        format?: "mp3" | "wav" | "pcm" | "ogg_opus";
+        /**
+         * Audio sample rate in Hz (8000, 16000, 22050, 24000, 32000, 44100, or 48000). Defaults to 48000 for ogg_opus and 24000 for other formats.
+         * @example 24000
+         */
+        sampleRate?: 8000 | 16000 | 22050 | 24000 | 32000 | 44100 | 48000;
+        /**
+         * Speech rate adjustment from -50 to 100, where 0 is normal speed.
+         * @minimum -50
+         * @maximum 100
+         * @example 0
+         */
+        speechRate?: number;
+        /**
+         * Loudness adjustment from -50 to 100, where 0 is normal volume.
+         * @minimum -50
+         * @maximum 100
+         * @example 0
+         */
+        loudnessRate?: number;
+        [key: string]: unknown;
+      };
+      output: {
+        /** Temporary download URL of the synthesized audio. */
+        audioURL: string;
+        /** Audio output format. */
+        format: "mp3" | "wav" | "pcm" | "ogg_opus";
+        /** Audio sample rate in Hz. */
+        sampleRate: number;
+        /** Requested text character length. */
+        reqTextLength: number;
+        /** Synthesized billable character length. */
+        synthesizeTextLength: number;
+        [key: string]: unknown;
+      };
+    };
     /** Get doubao-tts task result */
     "fusion-api.doubao_tts_result": {
       input: {
@@ -2513,7 +2570,7 @@ declare module "@oomol-lab/connector" {
           /** Seed used for this request */
           seed?: number;
           /** Generated video resolution */
-          resolution?: "480p" | "720p" | "1080p";
+          resolution?: "480p" | "720p" | "1080p" | "4k";
           /** Generated video aspect ratio */
           ratio?: "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "21:9" | "adaptive";
           /** Generated video duration in seconds */
@@ -2610,7 +2667,7 @@ declare module "@oomol-lab/connector" {
          * @default "doubao-seedance-2-5-260628"
          * @example "doubao-seedance-2-5-260628"
          */
-        model?: "doubao-seedance-2-5-260628";
+        model?: "doubao-seedance-2-5-260628" | "doubao-seedance-2-6-261215";
         /**
          * Video generation prompt
          * @minLength 1
@@ -2725,7 +2782,7 @@ declare module "@oomol-lab/connector" {
          * @default "720p"
          * @example "720p"
          */
-        resolution?: "480p" | "720p" | "1080p";
+        resolution?: "480p" | "720p" | "1080p" | "4k";
         /**
          * Generated video aspect ratio
          * @default "adaptive"
@@ -2733,7 +2790,7 @@ declare module "@oomol-lab/connector" {
          */
         ratio?: "16:9" | "4:3" | "1:1" | "3:4" | "9:16" | "21:9" | "adaptive";
         /**
-         * Video duration in seconds. Seedance 2.5 supports 4 to 30 seconds or -1 (auto; edit mode requires -1).
+         * Video duration in seconds. Seedance 2.5 and 2.6 support 4 to 30 seconds or -1 (auto; edit mode requires -1).
          * @default 5
          * @example 5
          */
